@@ -48,13 +48,13 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 | npm | 11.18.0 |
 | Frontend | Vite 8.4.1 + React 19.3.1 + TypeScript 7.0.2; dev HTTP 200; build sukses |
 | n8n Cloud | `/healthz` → `{"status":"ok"}` (instance `whispersbas`) |
-| Data Tables | Fitur ada, 4 tabel dibuat, kolom kustom belum lengkap |
+| Data Tables | Fitur ada, 4 tabel dibuat; kolom lengkap diverifikasi pada 0.4 |
 
 **Catatan/risiko:**
 
 - Scaffold Vite+TS di root repo adalah bagian awal Phase 1.2; Tailwind, React Router, Context, dan Vite proxy belum dipasang (menunggu Phase 1.2).
 - npm registry masih `http://registry.npmjs.org/` (warning TLS dari npm). Install berhasil, tapi sebaiknya diganti `https://`.
-- Kolom kustom Data Tables belum lengkap; verifikasi penuh ditunda ke 0.4.
+- Kolom kustom Data Tables awalnya tampak belum lengkap; 0.4 membuktikan keempat tabel sudah punya kolom sesuai `docs/n8n/data-tables.md`.
 
 
 ### 0.2 Vite Proxy Verification
@@ -85,40 +85,143 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 
 ### 0.3 n8n Crypto Verification
 
-- [ ] Menguji ketersediaan modul crypto pada Code node.
-- [ ] Menguji pembuatan random salt.
-- [ ] Menguji fungsi scrypt.
-- [ ] Menguji verifikasi password.
-- [ ] Memastikan parameter hash dan salt dapat disimpan dan dibaca kembali.
+- [x] Menguji ketersediaan modul crypto pada Code node. — `require('crypto')` tersedia; workflow `SPIKE-crypto` (`eepmFP2BqLsHsffg`) eksekusi `#10` sukses
+- [x] Menguji pembuatan random salt. — `crypto.randomBytes(16).toString('hex')` → 32 karakter hex (16 byte)
+- [x] Menguji fungsi scrypt. — `crypto.scryptSync(password, salt, 64, { N: 16384, r: 8, p: 1 })` → 128 karakter hex (64 byte), 165 ms
+- [x] Menguji verifikasi password. — hash ulang identik (`verifyOk: true`); password salah ditolak (`wrongRejected: true`)
+- [x] Memastikan parameter hash dan salt dapat disimpan dan dibaca kembali. — tersimpan di tabel `spike_crypto` (row `id: 1`), dibaca ulang utuh via API
+
+**Hasil 0.3 (2026-12-04):**
+
+| Aspek | Bukti |
+|---|---|
+| Modul crypto | `require('crypto')` jalan di Code node (mode `runOnceForAllItems`) |
+| Salt | `81988b35096eabef8db2d7ed263e7998` (16 byte acak, hex) |
+| scrypt | `N=16384, r=8, p=1`, keylen 64 byte → hash hex 128 karakter |
+| Verifikasi | hash ulang `===` hash awal; password salah menghasilkan hash berbeda |
+| Waktu | 165 ms untuk hash+verify+wrong-check (eksekusi node total 1.972 ms, termasuk cold start) |
+| Round-trip | hash & salt sama persis setelah insert → read dari `spike_crypto` |
+
+**Catatan/risiko:**
+
+- `scryptSync` memblokir thread selama ~165 ms pada parameter di atas; masih wajar untuk 1 request, tetapi jangan dinaikkan tanpa mengukur ulang.
+- Cold start eksekusi pertama ~1,8 s; request production pertama setelah idle bisa lebih lambat dari pengukuran hangat.
+- Tabel `spike_crypto` bersifat sementara; dihapus setelah spike selesai.
 
 ### 0.4 Data Tables Verification
 
-- [ ] Membuat tabel percobaan.
-- [ ] Menguji operasi insert.
-- [ ] Menguji operasi read.
-- [ ] Menguji filtering.
-- [ ] Menguji update.
-- [ ] Menguji delete.
-- [ ] Memeriksa native row ID.
-- [ ] Menguji mekanisme cursor pagination.
-- [ ] Memeriksa perilaku ketika data berubah selama proses pembacaan.
+- [x] Membuat tabel percobaan. — `spike_dt` (`lb2jBBnsH6ppXsKY`): `seq` number, `label`/`bucket`/`note`/`trace_json` string
+- [x] Menguji operasi insert. — 25 baris sekali jalan, `id` 1–25, satu baris per item
+- [x] Menguji operasi read. — `returnAll` mengembalikan seluruh baris (12 setelah delete)
+- [x] Menguji filtering. — `bucket eq 'A'`, `id gt 10`, `createdAt gt '2026-01-01T00:00:00.000Z'` semuanya bekerja
+- [x] Menguji update. — `seq eq 3` → `note = 'updated'`, 1 baris terpengaruh, `updatedAt` berubah
+- [x] Menguji delete. — `bucket eq 'B'` → 13 baris terhapus sekaligus, sisa 12 baris
+- [x] Memeriksa native row ID. — `id` integer auto-increment, dikembalikan oleh insert, dipakai sebagai cursor
+- [x] Menguji mekanisme cursor pagination. — halaman 1 `id` 1–10, halaman 2 `id gt 10` → 11–20, tanpa tumpang tindih
+- [x] Memeriksa perilaku ketika data berubah selama proses pembacaan. — baris `id 13` dihapus setelah halaman 1 dibaca; halaman 2 (`id gt 17`) → 18–22, tidak ada baris terlewat
+
+**Hasil 0.4 (2026-12-04):**
+
+| Aspek | Bukti |
+|---|---|
+| Tabel | `spike_dt`, workflow `SPIKE-datatables` (`qdxP9WIRevJvPGE8`) eksekusi `#11` sukses |
+| Insert massal | 25 item → 25 baris, `id` 1..25 (satu baris per item input) |
+| Filter + sort | `bucket eq A` + `orderBy id ASC` + `limit 10` → `id` 1..10 |
+| Cursor | `id gt 10` → `id` 11..20, `overlapWithPage1: 0` |
+| Filter tanggal | `createdAt gt 2026-01-01` + `orderBy createdAt DESC` → 5 baris |
+| Update | 1 baris, `updatedAt` berubah, terbaca ulang `note: "updated"` |
+| Delete | 13 baris `bucket B` terhapus; hasil delete mengembalikan baris yang terhapus |
+| Trace JSON | 857 byte per trace 13 langkah; 25 baris ≈ 21 KB |
+| Perubahan saat baca | `SPIKE-concurrent-read` (`Qm2pvhs1UUGG3TFf`) eksekusi `#12`: halaman 1 `id` 13..17, hapus `id 13`, halaman 2 `id` 18..22, `skipped: []`, `duplicates: false` |
+
+**Temuan penting:**
+
+- Node Data Table `get` **tidak punya offset/skip**; hanya `returnAll`, `limit` (default 50), `filters`, dan `orderBy`. Pagination harus memakai cursor.
+- Cursor yang terbukti aman: `id gt <lastId>` + `orderBy id ASC` + `limit`. Native `id` monoton dan stabil, jadi hapus/insert selama pembacaan tidak membuat baris terlewat atau ganda.
+- `createdAt` **tidak cukup** sebagai cursor: beberapa baris lahir pada milidetik yang sama (`id 24` dan `25` sama), sehingga urutan tidak deterministik tanpa tie-breaker `id`.
+- `id` bertipe number; nilai filter dari ekspresi dikirim sebagai string dan tetap dibandingkan benar pada kolom number.
+- Tidak ada unique constraint dan tidak ada transaksi; insert 2 request bersamaan tetap bisa menghasilkan duplikat (relevan untuk 0.5).
+
+**Catatan/risiko:**
+
+- `limit` maksimum pada API adalah 100; untuk halaman lebih besar harus dipecah.
+- Filter hanya mendukung `eq/neq/like/ilike/gt/gte/lt/lte/isEmpty/isNotEmpty`; tidak ada filter gabungan OR antar kolom selain `matchType: anyCondition`.
+- Tabel `spike_dt` dan workflow spike dihapus pada 0.6 setelah review; `SPIKE-proxy` dipertahankan untuk 0.5.
 
 ### 0.5 Workflow Reliability Verification
 
-- [ ] Menguji pemanggilan sub-workflow.
-- [ ] Menguji Respond to Webhook.
-- [ ] Menguji HTTP status code.
-- [ ] Menguji Error Trigger.
-- [ ] Memastikan kegagalan workflow dapat dicatat ke monitoring.
-- [ ] Menguji retry request menggunakan request_id yang sama.
-- [ ] Menguji dua request identik yang dikirim hampir bersamaan.
+- [x] Menguji pemanggilan sub-workflow. — `SPIKE-parent` (`pBuXitr2p0b8NIZR`) → `SPIKE-sub` (`AGedUEHQSl6oh1Ls`), balasan sub (`length`, `digitsOnly`, `subWorkflow`) sampai ke respons
+- [x] Menguji Respond to Webhook. — respons dikirim oleh node Respond, bukan oleh trigger
+- [x] Menguji HTTP status code. — 200 (valid), 201 (created), 400 (NIM salah), 404 (not found), 409 (request_id bentrok)
+- [x] Menguji Error Trigger. — `SPIKE-fail` (`W72RVGna59BtTvv4`) melempar error; Error Trigger mencatat eksekusi `21`
+- [x] Memastikan kegagalan workflow dapat dicatat ke monitoring. — baris `workflow_monitoring` `id: 1` (`workflow_key: spike_fail`, `status: error`, `failure_details` berisi pesan error)
+- [x] Menguji retry request menggunakan request_id yang sama. — request pertama 201 + 1 baris; retry 200 `duplicate: true` + `cached`, tetap 1 baris
+- [x] Menguji dua request identik yang dikirim hampir bersamaan. — keduanya 201 dan **2 baris** tersimpan (`req-race-3`), membuktikan race condition
+
+**Hasil 0.5 (2026-12-04):**
+
+| Aspek | Bukti |
+|---|---|
+| Sub-workflow | Parent mengirim `{nim, case}`, sub mengembalikan `echo`, `length`, `digitsOnly`; nilai sub terlihat di respons parent |
+| Respond + status | `{nim:"2411102441052"}` → 200; `{"nim":"2411"}` → 400; `case:"notfound"` → 404; semua lewat satu node Respond dengan `responseCode` ekspresi |
+| Error Trigger | `POST /webhook/spike-fail` → 200 `{"message":"Workflow was started"}`, lalu eksekusi gagal `#21` tercatat ke `workflow_monitoring` |
+| Monitoring row | `workflow_key: spike_fail`, `execution_id: 21`, `status: error`, `failure_details: "SPIKE deliberate failure at ..."`, kolom `date` menerima ISO string |
+| Idempotency (retry) | `req-seq-3`: 201 → 200 `duplicate: true`, `cached.id: 1`; jumlah baris tetap 1 |
+| Idempotency (payload beda) | `req-seq-3` + NIM lain → 409 `conflict: true` |
+| Race | `req-race-3` dua request paralel → dua-duanya 201, baris `id: 2` dan `id: 3` |
+
+**Temuan penting:**
+
+- **Node Data Table `get` yang mengembalikan 0 item menghentikan seluruh cabang.** Lookup `request_id` harus memakai `alwaysOutputData: true` agar cabang "belum ada" tetap jalan; tanpa itu webhook membalas 200 kosong tanpa error.
+- Sub-workflow harus **dipublish lebih dulu**; publish parent ditolak jika sub-workflow yang direferensikan belum published.
+- Node IF versi 2.4 dengan validasi `strict` menolak `rightValue: ""` untuk operator boolean; pakai `rightValue: true` + `typeValidation: "loose"` (atau `looseTypeValidation: true`).
+- Error Trigger di dalam workflow yang sama menangkap kegagalan **eksekusi production**; eksekusi manual tidak memicunya.
+- Idempotency berbasis `request_id` bersifat best-effort: dua request paralel sama-sama lolos pemeriksaan lalu sama-sama insert. Sesuai batasan `docs/n8n/data-tables.md` §11, jangan menjanjikan exactly-once.
+
+**Catatan/risiko:**
+
+- Respons webhook bergantung pada node Respond; jika cabang berhenti sebelum Respond, klien menerima 200 tanpa body. Setiap endpoint production wajib punya jalur Respond di semua cabang.
+- `dfa_runtime_ms` terukur 0–1 ms untuk DFA 13 langkah; resolusi `Date.now()` terlalu kasar untuk angka sub-milidetik, gunakan `performance.now()` bila butuh presisi.
+- Workflow spike 0.5 dihapus pada 0.6 setelah review; baris uji di `validation_history` dan `workflow_monitoring` dibersihkan saat itu juga.
 
 ### 0.6 Technical Spike Review
 
-- [ ] Mencatat hasil setiap eksperimen.
-- [ ] Mencatat keterbatasan yang ditemukan.
-- [ ] Menentukan penyesuaian arsitektur jika diperlukan.
-- [ ] Menyetujui fondasi teknis sebelum melanjutkan.
+- [x] Mencatat hasil setiap eksperimen. — 0.1–0.5 di atas, tiap butir disertai bukti
+- [x] Mencatat keterbatasan yang ditemukan. — lihat "Batasan platform" di bawah
+- [x] Menentukan penyesuaian arsitektur jika diperlukan. — lihat "Keputusan teknis" di bawah
+- [ ] Menyetujui fondasi teknis sebelum melanjutkan. — **menunggu persetujuan**
+
+**Ringkasan hasil (2026-12-04):**
+
+| Eksperimen | Status | Bukti kunci |
+|---|---|---|
+| 0.1 Environment | Lolos | Node 24.5.0, Vite 8.4.1, n8n `/healthz` ok, Data Tables aktif |
+| 0.2 Vite proxy | Lolos | GET/POST/Auth lewat `localhost:5173/api/...` → 200, tanpa CORS |
+| 0.3 Crypto | Lolos | `scryptSync` 165 ms, salt 16 byte, verify benar, round-trip tabel |
+| 0.4 Data Tables | Lolos | CRUD, filter, sort, cursor `id gt`, delete massal, perubahan saat baca |
+| 0.5 Reliability | Lolos | Sub-workflow, status 200/201/400/404/409, Error Trigger, idempotency best-effort |
+
+**Batasan platform yang ditemukan:**
+
+1. Node Data Table `get` tidak punya offset/skip → pagination wajib cursor.
+2. `get` yang menghasilkan 0 item menghentikan cabang → lookup butuh `alwaysOutputData: true`.
+3. Tidak ada unique constraint/transaksi → idempotency hanya best-effort (race terbukti: 2 baris).
+4. `createdAt` bisa sama persis antar baris → butuh tie-breaker `id` untuk urutan stabil.
+5. Sub-workflow harus published sebelum parent; Error Trigger hanya menangkap eksekusi production.
+6. Respons webhook hanya terkirim jika node Respond tercapai; cabang yang berhenti menghasilkan 200 kosong.
+7. `limit` default 50 (API maksimum 100) → halaman besar harus dipecah.
+8. Cold start eksekusi pertama ±1,8 s; `Date.now()` terlalu kasar untuk mengukur runtime DFA (0–1 ms).
+
+**Keputusan teknis yang diusulkan:**
+
+| # | Keputusan | Dampak dokumen |
+|---|---|---|
+| 1 | Cursor = native row `id`, urutan `id ASC`, halaman 10; cursor dikirim sebagai string opaque (base64 dari id) | `docs/n8n/data-tables.md` §10, AUD-08 |
+| 2 | Setiap lookup (sesi, `request_id`, akun dosen) memakai `alwaysOutputData: true` lalu memeriksa `id` | konvensi workflow |
+| 3 | Idempotency tetap best-effort; duplikasi paralel dicatat sebagai keterbatasan, bukan bug | `docs/n8n/data-tables.md` §11 |
+| 4 | Runtime DFA diukur dengan `performance.now()` dan dibulatkan 2 desimal | kontrak respons API |
+| 5 | Semua endpoint webhook wajib punya jalur Respond di setiap cabang | `docs/n8n/*-workflow.md` |
+| 6 | `scrypt` dipakai apa adanya (`N=16384, r=8, p=1`, 64 byte) | `docs/techical-audit.md` AUD-01 |
 
 **Deliverable:**
 - Hasil verifikasi teknis.
