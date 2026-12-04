@@ -34,11 +34,28 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 
 ### 0.1 Environment Verification
 
-- [ ] Memeriksa versi Node.js.
-- [ ] Memastikan npm tersedia.
-- [ ] Memastikan frontend dapat dijalankan secara lokal.
-- [ ] Memastikan akun n8n Cloud dapat digunakan.
-- [ ] Memeriksa ketersediaan fitur Data Tables pada akun.
+- [x] Memeriksa versi Node.js. — `v24.5.0`
+- [x] Memastikan npm tersedia. — `npm 11.18.0`
+- [x] Memastikan frontend dapat dijalankan secara lokal. — Vite `8.4.1` + React `19.3.1`; `npm run dev` → HTTP 200 di `http://localhost:5173`; `npm run build` sukses
+- [x] Memastikan akun n8n Cloud dapat digunakan. — `GET https://whispersbas.app.n8n.cloud/healthz` → `{"status":"ok"}`
+- [x] Memeriksa ketersediaan fitur Data Tables pada akun. — menu Data Tables tersedia; tabel `anonymous_sessions`, `validation_history`, `lecturer_accounts`, `workflow_monitoring` sudah dibuat (skema: `docs/n8n/data-tables.md`)
+
+**Hasil 0.1 (2026-12-04):**
+
+| Item | Bukti |
+|---|---|
+| Node.js | v24.5.0 |
+| npm | 11.18.0 |
+| Frontend | Vite 8.4.1 + React 19.3.1 + TypeScript 7.0.2; dev HTTP 200; build sukses |
+| n8n Cloud | `/healthz` → `{"status":"ok"}` (instance `whispersbas`) |
+| Data Tables | Fitur ada, 4 tabel dibuat, kolom kustom belum lengkap |
+
+**Catatan/risiko:**
+
+- Scaffold Vite+TS di root repo adalah bagian awal Phase 1.2; Tailwind, React Router, Context, dan Vite proxy belum dipasang (menunggu Phase 1.2).
+- npm registry masih `http://registry.npmjs.org/` (warning TLS dari npm). Install berhasil, tapi sebaiknya diganti `https://`.
+- Kolom kustom Data Tables belum lengkap; verifikasi penuh ditunda ke 0.4.
+
 
 ### 0.2 Vite Proxy Verification
 

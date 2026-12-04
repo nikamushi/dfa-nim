@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+.scratch/
+graphify-out/
+.agents/
+docs/agents/
+skills-lock.json
+AGENTS.md
+logs/
+*.log
+.DS_Store
