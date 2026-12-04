@@ -59,12 +59,29 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 
 ### 0.2 Vite Proxy Verification
 
-- [ ] Membuat endpoint uji pada n8n Cloud.
-- [ ] Mengonfigurasi Vite development proxy.
-- [ ] Menguji request GET.
-- [ ] Menguji request POST dengan JSON.
-- [ ] Menguji pengiriman Authorization header.
-- [ ] Memastikan browser tidak mengalami masalah CORS.
+- [x] Membuat endpoint uji pada n8n Cloud. — workflow `SPIKE-proxy` (`xfA3YDNT8ptyyRgI`), Published
+- [x] Mengonfigurasi Vite development proxy. — `/api` → `N8N_WEBHOOK_BASE_URL`, `changeOrigin`, strip `/api`
+- [x] Menguji request GET. — `GET /api/spike-echo?probe=1` → 200, `query.probe` utuh
+- [x] Menguji request POST dengan JSON. — `POST /api/spike-post` → 200, `body` utuh
+- [x] Menguji pengiriman Authorization header. — `Authorization: Bearer spike-token` terekam di webhook
+- [x] Memastikan browser tidak mengalami masalah CORS. — 3 request dari `localhost:5173/spike-proxy.html` → HTTP 200, tanpa error console
+
+**Hasil 0.2 (2026-12-04):**
+
+| Aspek | Bukti |
+|---|---|
+| Rewrite path | `webhookUrl` = `https://whispersbas.app.n8n.cloud/webhook/spike-echo` (prefix `/api` terhapus) |
+| GET + query | 200, `query: { probe: "1" }` |
+| POST + body | 200, `body: { hello: "proxy", n: 1 }`, `content-type: application/json` |
+| Authorization | 200, `headers.authorization: "Bearer spike-token"` |
+| Browser/CORS | same-origin `localhost:5173/api/...` → 200, tanpa preflight lintas origin |
+
+**Catatan/risiko:**
+
+- Proxy hanya untuk development (`docs/Architecture.md` §6); production tidak memakainya.
+- `spike-proxy.html` dihapus setelah verifikasi; workflow n8n `SPIKE-proxy` dipertahankan untuk 0.5.
+- MCP instance-level aktif; `SPIKE-proxy` sudah `availableInMCP`, sehingga workflow dapat dikelola lewat MCP.
+
 
 ### 0.3 n8n Crypto Verification
 
