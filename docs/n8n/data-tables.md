@@ -286,6 +286,8 @@ Digunakan untuk:
 
 Query mahasiswa wajib membatasi data berdasarkan session ID hasil autentikasi.
 
+Jika lookup tanpa hasil tetap harus melanjutkan ke cabang response (misalnya pemeriksaan `request_id`), aktifkan `alwaysOutputData` pada node Data Table dan anggap row ditemukan hanya jika output memiliki native `id`. Tanpa itu, output kosong menghentikan cabang downstream; dengan itu, n8n meneruskan item sintetis `{}`.
+
 ### 8.3 Update
 
 Digunakan untuk:
@@ -347,23 +349,22 @@ Target:
 Default page size: 10 records
 ```
 
-Strategi pagination final belum dikunci.
+### Final Strategy (Phase 0, disetujui 2026-12-05)
 
-Kandidat:
+Gunakan keyset pagination berdasarkan native row `id`:
 
-1. Native row ID jika dapat digunakan untuk pengurutan dan filter secara konsisten.
-2. Kombinasi timestamp dan native row ID jika kemampuan query mendukungnya.
+1. Urutkan `id` secara ascending.
+2. Halaman pertama memakai filter kepemilikan (misalnya `session_id`) tanpa filter cursor.
+3. Halaman berikutnya menggabungkan filter kepemilikan dengan `id > last_id` menggunakan kondisi AND.
+4. Query 11 record (ukuran halaman + 1), lalu kembalikan maksimal 10 record.
+5. Jika record ke-11 ada, set `has_more: true` dan kirim `next_cursor` berisi ID record ke-10 sebagai string; jika tidak, set `has_more: false` dan `next_cursor: null`.
+6. Backend memvalidasi cursor sebagai ID row yang valid dan frontend meneruskannya tanpa membaca atau mengubah isinya. Filter kepemilikan tetap dijalankan untuk setiap halaman.
 
-Persyaratan:
+n8n Data Table `get` tidak menyediakan offset/skip. Spike membuktikan filter `id > last_id`, sort `id ASC`, dan limit bekerja; cursor ID stabil ketika satu record yang sudah dibaca dihapus sebelum halaman berikutnya diminta. `createdAt` tidak dipakai sebagai cursor karena beberapa row dapat memiliki timestamp yang sama.
 
-- Urutan record stabil.
-- Tidak ada record yang terlewat akibat perubahan data.
-- Cursor tidak dapat digunakan untuk melewati pemeriksaan kepemilikan.
-- Frontend tidak perlu memahami struktur internal cursor.
+**Batasan:** Data Tables tidak memberi snapshot/transaksi untuk seluruh sesi pagination. Record yang dihapus setelah halaman sebelumnya dikirim tidak dapat dikembalikan; insert baru dengan ID lebih tinggi dapat muncul pada halaman berikutnya. Uji perubahan saat baca hanya mencakup penghapusan row, bukan insert paralel.
 
-**Technical spike wajib:** uji kemampuan Data Tables untuk filtering, sorting, dan pagination. Jangan mengasumsikan native row ID mendukung seluruh operasi tersebut.
-
-Jika kemampuan pagination tidak memadai, pilih pendekatan paling sederhana yang didukung Data Tables. Jangan membangun pagination engine kompleks sebelum terbukti diperlukan.
+Jangan menggunakan cursor sebagai otorisasi. Filter kepemilikan harus selalu digabungkan di backend, termasuk pada request dengan cursor yang dimanipulasi.
 
 ## 11. Idempotency Strategy
 
@@ -489,23 +490,23 @@ Prosedur pemulihan:
 
 ## 16. Technical Spike Checklist
 
-Sebelum implementasi penuh, uji:
+Hasil Phase 0 (2026-12-04):
 
-- [ ] Membuat empat Data Tables.
-- [ ] Menambahkan record.
-- [ ] Membaca record berdasarkan field.
-- [ ] Memperbarui record.
-- [ ] Menghapus satu record.
-- [ ] Menghapus beberapa record.
-- [ ] Menghapus data berdasarkan `record_source`.
-- [ ] Mengambil native row ID.
-- [ ] Mengurutkan record.
-- [ ] Memfilter record berdasarkan timestamp.
-- [ ] Menentukan strategi cursor pagination.
-- [ ] Menyimpan trace JSON string.
-- [ ] Mengukur dampak ukuran trace.
-- [ ] Memastikan hasil operasi dapat diperiksa.
-- [ ] Menguji perilaku dua request bersamaan.
+- [x] Membuat empat Data Tables; skema kolom diperiksa.
+- [x] Menambahkan record.
+- [x] Membaca record berdasarkan field.
+- [x] Memperbarui record.
+- [x] Menghapus satu record.
+- [x] Menghapus beberapa record.
+- [ ] Menghapus data berdasarkan `record_source` secara langsung (penghapusan massal diuji dengan filter lain).
+- [x] Mengambil native row ID.
+- [x] Mengurutkan record.
+- [x] Memfilter record berdasarkan timestamp.
+- [x] Menentukan strategi cursor pagination (`id > last_id`, `id ASC`, 10 record).
+- [x] Menyimpan trace JSON string.
+- [x] Mengukur dampak ukuran trace.
+- [x] Memastikan hasil operasi dapat diperiksa.
+- [x] Menguji perilaku dua request bersamaan; dua insert dengan request ID sama sama-sama berhasil, membuktikan race idempotency.
 
 ## 17. Completion Criteria
 

@@ -293,14 +293,9 @@ Namun kemampuan filtering, sorting, dan cursor Data Tables harus diuji.
 
 **Recommendation:**
 
-Gunakan urutan yang stabil.
+Gunakan native row `id` sebagai urutan stabil dan keyset cursor. Jangan memakai timestamp sebagai cursor tunggal karena beberapa row dapat memiliki timestamp yang sama.
 
-Pertimbangkan kombinasi:
-
-- Timestamp validasi.
-- Native row ID sebagai pembeda urutan.
-
-Cursor harus mempertahankan urutan tersebut ketika pengguna berpindah halaman.
+Cursor tidak menggantikan pemeriksaan kepemilikan; backend menggabungkan filter kepemilikan dan `id > last_id` pada setiap halaman.
 
 Uji kondisi:
 
@@ -309,7 +304,7 @@ Uji kondisi:
 - Beberapa record memiliki timestamp sama.
 - Pengguna berpindah halaman.
 
-**Decision:** Ukuran halaman tetap 10 record. Strategi cursor final menunggu hasil technical spike.
+**Decision (disetujui Phase 0, 2026-12-05):** Ukuran halaman 10 record. Gunakan keyset pagination dengan native row `id`: `id > last_id`, urut `id ASC`, dan gabungkan filter kepemilikan dengan cursor memakai AND. API meneruskan `last_id` sebagai string opaque; frontend tidak menafsirkannya. `createdAt` bukan cursor karena timestamp dapat sama. Spike menguji penghapusan row di antara halaman dan tidak menemukan skip/duplikasi untuk row yang tersisa; snapshot konsisten tidak dijamin dan insert paralel belum diuji. Lihat `docs/n8n/data-tables.md` §10.
 
 ### AUD-09 — Workflow Monitoring
 
@@ -496,4 +491,4 @@ Prinsip utama proyek tetap mempertahankan sistem yang sederhana, dapat diuji, da
 
 ---
 
-**Audit status:** Design baseline dengan technical verification pending.
+**Audit status:** Baseline desain dan technical verification Phase 0 selesai (2026-12-05); Phase 1 belum dimulai.

@@ -341,16 +341,9 @@ Ketentuan:
 
 Riwayat menggunakan pagination sebanyak 10 record per halaman.
 
-Pendekatan pagination harus disesuaikan dengan kemampuan Data Tables yang tersedia.
+Technical spike membuktikan operasi filter/sort/cursor dan menunjukkan penghapusan row yang sudah dibaca tidak melewatkan row tersisa. Data Tables tidak menyediakan snapshot konsisten lintas halaman; perilaku insert paralel saat membaca belum diuji. `createdAt` tidak cukup sebagai cursor karena nilainya dapat sama.
 
-Strategi yang perlu diuji:
-
-- Pengurutan berdasarkan timestamp.
-- Penggunaan native row ID sebagai pembeda urutan.
-- Cursor yang stabil untuk mengambil halaman berikutnya.
-- Perilaku ketika record ditambahkan atau dihapus saat pengguna berpindah halaman.
-
-Jangan mengasumsikan Data Tables mendukung offset pagination atau cursor pagination tertentu sebelum diuji.
+**Strategi yang disetujui (Phase 0, 2026-12-05):** keyset pagination berdasarkan native row ID: `id > last_id`, urut `id ASC`, 10 record per halaman. Backend menerapkan filter kepemilikan pada setiap halaman dan mengirim cursor sebagai string opaque; frontend tidak mengurai cursor.
 
 ## 10. Data Retention
 

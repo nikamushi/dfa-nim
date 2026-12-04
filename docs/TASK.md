@@ -5,7 +5,7 @@
 |---|---|
 | Proyek | DFA-NIM |
 | Versi | 1.0 |
-| Status | Planning |
+| Status | Phase 0 complete; Phase 1 not started |
 | Referensi | `docs/prd.md` |
 
 ## 1. Tujuan
@@ -59,7 +59,7 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 
 ### 0.2 Vite Proxy Verification
 
-- [x] Membuat endpoint uji pada n8n Cloud. — workflow `SPIKE-proxy` (`xfA3YDNT8ptyyRgI`), Published
+- [x] Membuat endpoint uji pada n8n Cloud. — workflow `SPIKE-proxy` (`xfA3YDNT8ptyyRgI`), dipublikasikan untuk pengujian lalu diarsipkan pada 0.6
 - [x] Mengonfigurasi Vite development proxy. — `/api` → `N8N_WEBHOOK_BASE_URL`, `changeOrigin`, strip `/api`
 - [x] Menguji request GET. — `GET /api/spike-echo?probe=1` → 200, `query.probe` utuh
 - [x] Menguji request POST dengan JSON. — `POST /api/spike-post` → 200, `body` utuh
@@ -79,8 +79,8 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 **Catatan/risiko:**
 
 - Proxy hanya untuk development (`docs/Architecture.md` §6); production tidak memakainya.
-- `spike-proxy.html` dihapus setelah verifikasi; workflow n8n `SPIKE-proxy` dipertahankan untuk 0.5.
-- MCP instance-level aktif; `SPIKE-proxy` sudah `availableInMCP`, sehingga workflow dapat dikelola lewat MCP.
+- `spike-proxy.html` dihapus setelah verifikasi; workflow n8n `SPIKE-proxy` dipertahankan sampai pengujian selesai, lalu diarsipkan pada cleanup 0.6.
+- MCP instance-level aktif; `SPIKE-proxy` sempat `availableInMCP` saat pengujian, lalu diarsipkan setelah Phase 0.
 
 
 ### 0.3 n8n Crypto Verification
@@ -106,7 +106,7 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 
 - `scryptSync` memblokir thread selama ~165 ms pada parameter di atas; masih wajar untuk 1 request, tetapi jangan dinaikkan tanpa mengukur ulang.
 - Cold start eksekusi pertama ~1,8 s; request production pertama setelah idle bisa lebih lambat dari pengukuran hangat.
-- Tabel `spike_crypto` bersifat sementara; dihapus setelah spike selesai.
+- Tabel `spike_crypto` dihapus pada cleanup Phase 0 (2026-12-05).
 
 ### 0.4 Data Tables Verification
 
@@ -137,7 +137,7 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 **Temuan penting:**
 
 - Node Data Table `get` **tidak punya offset/skip**; hanya `returnAll`, `limit` (default 50), `filters`, dan `orderBy`. Pagination harus memakai cursor.
-- Cursor yang terbukti aman: `id gt <lastId>` + `orderBy id ASC` + `limit`. Native `id` monoton dan stabil, jadi hapus/insert selama pembacaan tidak membuat baris terlewat atau ganda.
+- Cursor yang teruji: `id gt <lastId>` + `orderBy id ASC` + `limit`. Penghapusan satu row yang sudah dibaca tidak melewatkan atau menggandakan row tersisa; insert paralel belum diuji dan tidak ada snapshot konsisten.
 - `createdAt` **tidak cukup** sebagai cursor: beberapa baris lahir pada milidetik yang sama (`id 24` dan `25` sama), sehingga urutan tidak deterministik tanpa tie-breaker `id`.
 - `id` bertipe number; nilai filter dari ekspresi dikirim sebagai string dan tetap dibandingkan benar pada kolom number.
 - Tidak ada unique constraint dan tidak ada transaksi; insert 2 request bersamaan tetap bisa menghasilkan duplikat (relevan untuk 0.5).
@@ -146,7 +146,7 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 
 - `limit` maksimum pada API adalah 100; untuk halaman lebih besar harus dipecah.
 - Filter hanya mendukung `eq/neq/like/ilike/gt/gte/lt/lte/isEmpty/isNotEmpty`; tidak ada filter gabungan OR antar kolom selain `matchType: anyCondition`.
-- Tabel `spike_dt` dan workflow spike dihapus pada 0.6 setelah review; `SPIKE-proxy` dipertahankan untuk 0.5.
+- Tabel `spike_dt` dan `spike_crypto` dihapus; seluruh workflow SPIKE diarsipkan (dapat dipulihkan) pada cleanup 0.6 (2026-12-05). Hasil uji tetap dicatat di dokumen ini.
 
 ### 0.5 Workflow Reliability Verification
 
@@ -181,15 +181,15 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 **Catatan/risiko:**
 
 - Respons webhook bergantung pada node Respond; jika cabang berhenti sebelum Respond, klien menerima 200 tanpa body. Setiap endpoint production wajib punya jalur Respond di semua cabang.
-- `dfa_runtime_ms` terukur 0–1 ms untuk DFA 13 langkah; resolusi `Date.now()` terlalu kasar untuk angka sub-milidetik, gunakan `performance.now()` bila butuh presisi.
-- Workflow spike 0.5 dihapus pada 0.6 setelah review; baris uji di `validation_history` dan `workflow_monitoring` dibersihkan saat itu juga.
+- `dfa_runtime_ms` terukur 0–1 ms untuk DFA 13 langkah; `Date.now()` hanya beresolusi integer milidetik. Jika butuh presisi lebih tinggi, verifikasi clock beresolusi tinggi pada Code node sebelum dipakai.
+- Workflow SPIKE telah diarsipkan pada 0.6; baris uji di `validation_history` dan `workflow_monitoring` dihapus berdasarkan request ID/key uji yang spesifik.
 
 ### 0.6 Technical Spike Review
 
 - [x] Mencatat hasil setiap eksperimen. — 0.1–0.5 di atas, tiap butir disertai bukti
 - [x] Mencatat keterbatasan yang ditemukan. — lihat "Batasan platform" di bawah
 - [x] Menentukan penyesuaian arsitektur jika diperlukan. — lihat "Keputusan teknis" di bawah
-- [ ] Menyetujui fondasi teknis sebelum melanjutkan. — **menunggu persetujuan**
+- [x] Menyetujui fondasi teknis sebelum melanjutkan. — disetujui pengguna pada 2026-12-05; Phase 1 tetap ditunda
 
 **Ringkasan hasil (2026-12-04):**
 
@@ -210,18 +210,25 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 5. Sub-workflow harus published sebelum parent; Error Trigger hanya menangkap eksekusi production.
 6. Respons webhook hanya terkirim jika node Respond tercapai; cabang yang berhenti menghasilkan 200 kosong.
 7. `limit` default 50 (API maksimum 100) → halaman besar harus dipecah.
-8. Cold start eksekusi pertama ±1,8 s; `Date.now()` terlalu kasar untuk mengukur runtime DFA (0–1 ms).
+8. Cold start eksekusi pertama ±1,8 s; `Date.now()` memberi resolusi integer ms (hasil DFA 0–1 ms), cukup untuk kebutuhan saat ini tetapi tidak untuk pengukuran sub-milidetik.
 
-**Keputusan teknis yang diusulkan:**
+**Keputusan teknis Phase 0 (disetujui pengguna, 2026-12-05):**
 
-| # | Keputusan | Dampak dokumen |
+| # | Keputusan | Bukti / penerapan |
 |---|---|---|
-| 1 | Cursor = native row `id`, urutan `id ASC`, halaman 10; cursor dikirim sebagai string opaque (base64 dari id) | `docs/n8n/data-tables.md` §10, AUD-08 |
-| 2 | Setiap lookup (sesi, `request_id`, akun dosen) memakai `alwaysOutputData: true` lalu memeriksa `id` | konvensi workflow |
-| 3 | Idempotency tetap best-effort; duplikasi paralel dicatat sebagai keterbatasan, bukan bug | `docs/n8n/data-tables.md` §11 |
-| 4 | Runtime DFA diukur dengan `performance.now()` dan dibulatkan 2 desimal | kontrak respons API |
-| 5 | Semua endpoint webhook wajib punya jalur Respond di setiap cabang | `docs/n8n/*-workflow.md` |
-| 6 | `scrypt` dipakai apa adanya (`N=16384, r=8, p=1`, 64 byte) | `docs/techical-audit.md` AUD-01 |
+| 1 | Pagination memakai native row `id`, `id ASC`, halaman 10; query 11 row untuk menentukan `has_more`, cursor adalah ID row ke-10 dalam string opaque. Filter kepemilikan selalu ikut pada setiap halaman. | Cursor/filter/sort diuji di 0.4; strategi final di `docs/n8n/data-tables.md` §10 dan AUD-08. |
+| 2 | Lookup yang perlu menangani hasil kosong menggunakan `alwaysOutputData: true`, lalu memeriksa native `id` untuk membedakan row asli dari `{}` sintetis. | Diuji di 0.5; dicatat di `docs/n8n/data-tables.md` §8.2. |
+| 3 | Idempotency tetap best-effort; duplikasi request paralel adalah keterbatasan Data Tables, bukan jaminan exactly-once. | Diuji di 0.5 dan sesuai `docs/n8n/data-tables.md` §11. |
+| 4 | Runtime DFA disimpan dalam milidetik integer (`Date.now()`); jangan mengklaim presisi sub-milidetik. | Pengukuran 0–1 ms; resolusi di bawah 1 ms tidak dibutuhkan untuk DFA 13 digit. |
+| 5 | Semua endpoint webhook harus mencapai node Respond pada setiap cabang yang valid, termasuk error/duplicate/conflict. | Diuji di 0.5: cabang yang tidak mencapai Respond menghasilkan HTTP 200 kosong. Terapkan saat workflow API dibuat. |
+| 6 | Password menggunakan `scrypt` dengan `N=16384, r=8, p=1`, key length 64 byte dan salt random 16 byte. | Kompatibilitas dan round-trip dibuktikan di 0.3; sesuai AUD-01. |
+
+**Cleanup Phase 0 (2026-12-05):**
+
+- Workflow SPIKE (proxy, crypto, datatables, concurrent-read, sub, parent, fail, idempotency) diarsipkan; bukan dihapus permanen.
+- Tabel sementara `spike_dt` dan `spike_crypto` dihapus.
+- Hanya data uji yang dibersihkan dari tabel produk: 3 row `validation_history` dengan `request_id=req-seq-3` / `req-race-3`, dan 1 row `workflow_monitoring` dengan `workflow_key=spike_fail`. Verifikasi setelah cleanup: 0 row yang cocok.
+- Workflow cleanup satu kali (`kQNQOBn9tYyAhD0a`) juga diarsipkan.
 
 **Deliverable:**
 - Hasil verifikasi teknis.

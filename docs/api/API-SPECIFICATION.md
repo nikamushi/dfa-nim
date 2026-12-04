@@ -760,7 +760,7 @@ Ketentuan:
 2. Cursor dibuat dan diperiksa backend.
 3. Frontend tidak menginterpretasikan isi cursor.
 4. Urutan record harus stabil.
-5. Strategi cursor final menunggu hasil pengujian Data Tables.
+5. Backend memakai native row `id` sebagai keyset cursor: `id > last_id`, urut `id ASC`, limit default 10. Untuk menentukan `has_more`, backend membaca hingga 11 row dan mengembalikan maksimal 10. Cursor harus divalidasi sebagai ID yang valid; filter kepemilikan tetap diterapkan pada setiap halaman. `next_cursor` membawa ID row terakhir yang dikembalikan sebagai string opaque; frontend tidak menginterpretasikannya. Data Tables tidak memberi snapshot konsisten lintas halaman.
 
 ## 8. Idempotency Contract
 
