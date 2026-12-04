@@ -498,7 +498,7 @@ Hasil Phase 0 (2026-12-04):
 - [x] Memperbarui record.
 - [x] Menghapus satu record.
 - [x] Menghapus beberapa record.
-- [ ] Menghapus data berdasarkan `record_source` secara langsung (penghapusan massal diuji dengan filter lain).
+- [x] Menghapus data berdasarkan `record_source`; row `demo_seed` terhapus sementara row `user` tetap terbaca sebelum tabel uji dihapus.
 - [x] Mengambil native row ID.
 - [x] Mengurutkan record.
 - [x] Memfilter record berdasarkan timestamp.

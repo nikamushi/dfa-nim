@@ -198,7 +198,7 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 | 0.1 Environment | Lolos | Node 24.5.0, Vite 8.4.1, n8n `/healthz` ok, Data Tables aktif |
 | 0.2 Vite proxy | Lolos | GET/POST/Auth lewat `localhost:5173/api/...` → 200, tanpa CORS |
 | 0.3 Crypto | Lolos | `scryptSync` 165 ms, salt 16 byte, verify benar, round-trip tabel |
-| 0.4 Data Tables | Lolos | CRUD, filter, sort, cursor `id gt`, delete massal, perubahan saat baca |
+| 0.4 Data Tables | Lolos | CRUD, filter termasuk `record_source`, sort, cursor `id gt`, delete massal, perubahan saat baca |
 | 0.5 Reliability | Lolos | Sub-workflow, status 200/201/400/404/409, Error Trigger, idempotency best-effort |
 
 **Batasan platform yang ditemukan:**
@@ -228,7 +228,7 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 - Workflow SPIKE (proxy, crypto, datatables, concurrent-read, sub, parent, fail, idempotency) diarsipkan; bukan dihapus permanen.
 - Tabel sementara `spike_dt` dan `spike_crypto` dihapus.
 - Hanya data uji yang dibersihkan dari tabel produk: 3 row `validation_history` dengan `request_id=req-seq-3` / `req-race-3`, dan 1 row `workflow_monitoring` dengan `workflow_key=spike_fail`. Verifikasi setelah cleanup: 0 row yang cocok.
-- Workflow cleanup satu kali (`kQNQOBn9tYyAhD0a`) juga diarsipkan.
+- Workflow cleanup (`kQNQOBn9tYyAhD0a`) dan tes filter `record_source` (`vWwvMmrS10jtTUDx`) juga diarsipkan; tabel `spike_record_source` dihapus setelah row `demo_seed` terhapus dan row `user` terbukti tetap ada.
 
 **Deliverable:**
 - Hasil verifikasi teknis.
