@@ -372,7 +372,7 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 - [x] Menyimpan hash token.
 - [x] Mengatur masa berlaku 30 hari.
 - [x] Memvalidasi session melalui guard WF-04.
-- [x] Menangani session kedaluwarsa pada guard WF-04. — cabang expiry belum diuji runtime
+- [ ] Menangani session kedaluwarsa pada guard WF-04. — cabang sudah dikonfigurasi, uji runtime belum dilakukan
 - [ ] Membatasi akses berdasarkan session ownership. — menunggu integrasi WF-01
 
 **Bukti uji WF-04 (2026-12-07):** workflow `Vv7k04GKQqTG7Cs2`, sudah dipublikasikan. Eksekusi `48` membuat sesi dengan expiry 30 hari; `49` menerima token valid dan menghasilkan native session ID; `50` menolak token invalid. Baris sesi uji dibersihkan. `POST /api/session/init`, endpoint student, dan pemeriksaan ownership belum selesai tanpa WF-01.
