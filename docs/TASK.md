@@ -243,12 +243,12 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 
 ### 1.1 Repository
 
-- [ ] Membuat repository proyek.
-- [ ] Menyiapkan struktur folder.
-- [ ] Membuat `.gitignore`.
-- [ ] Membuat `README.md` awal.
-- [ ] Menginisialisasi Git.
-- [ ] Membuat initial commit.
+- [x] Membuat repository proyek. — `https://github.com/nikamushi/dfa-nim.git`
+- [x] Menyiapkan struktur folder. — `src/{app,features,components/{ui,layout,shared},contexts,services,hooks,lib,types,styles}`; folder diisi saat fase terkait (Architecture §5.1)
+- [x] Membuat `.gitignore`. — `node_modules/`, `dist/`, `.env*`, `.agents/`, `graphify-out/`, log
+- [x] Membuat `README.md` awal. — stack, perintah, tautan dokumentasi, status
+- [x] Menginisialisasi Git. — branch `main`, remote `origin`
+- [x] Membuat initial commit. — commit awal repo; riwayat Phase 0 dimulai dari `0a0f07a`
 
 ### 1.2 Frontend Foundation
 
