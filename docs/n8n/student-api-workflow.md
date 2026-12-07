@@ -146,9 +146,10 @@ Contoh response sukses:
 {
   "success": true,
   "data": {
-    "token": "generated-anonymous-token",
+    "session_token": "generated-anonymous-token",
     "expires_at": "2026-12-30T08:00:00.000Z"
-  }
+  },
+  "error": null
 }
 ```
 
@@ -163,9 +164,11 @@ Ketentuan:
 
 #### Status implementasi autentikasi sesi
 
-WF-04 (`DFA-NIM | WF-04 | Shared Authentication`, ID `Vv7k04GKQqTG7Cs2`) telah menyediakan aksi internal `create_session` dan `verify_student`. Uji sub-workflow 2026-12-07: eksekusi `48` membuat token acak 32 byte (256 bit) dengan expiry 30 hari, `49` menerima token valid dan mengembalikan session ID internal, `50` menolak token tidak valid. Token mentah hanya keluar dari aksi pembuatan sesi; tabel menyimpan hash SHA-256.
+WF-01 (`DFA-NIM | WF-01 | Student API`, ID `PoH2bODjVSsIycyy`) telah dipublikasikan dengan endpoint `POST /api/session/init` dan `POST /api/validation`. WF-04 (`DFA-NIM | WF-04 | Shared Authentication`, ID `Vv7k04GKQqTG7Cs2`) membuat sesi dan memverifikasi token.
 
-Batas cakupan: endpoint publik `POST /api/session/init`, pemeriksaan masa kedaluwarsa melalui uji runtime, serta pembatasan kepemilikan pada endpoint riwayat masih menunggu WF-01. Jangan menganggap seluruh Student API selesai hanya karena guard WF-04 tersedia.
+Uji HTTP 2026-12-07 membuktikan `/api/session/init` mengembalikan 200, token 32 byte (256 bit), expiry 30 hari, dan `anonymous_sessions` hanya menyimpan hash. Sesi yang di-expire secara sintetis menghasilkan 401 `SESSION_EXPIRED` saat memanggil `/api/validation`; tidak ada validation row dibuat. Payload execution sukses/gagal/manual/progres WF-01 tidak disimpan.
+
+Batas cakupan: dashboard, history/detail/delete, dan pemeriksaan ownership pada record masih menunggu WF-01. Jangan menganggap seluruh Student API selesai hanya karena session-init dan validation tersedia.
 
 ### 6.2 GET `/api/student/dashboard`
 
@@ -318,15 +321,18 @@ Jangan menjanjikan exactly-once processing.
   "success": true,
   "data": {
     "record_id": "native-row-id",
+    "request_id": "client-generated-unique-id",
     "nim": "2411102441317",
-    "status": "ACCEPTED",
+    "status": "Accepted",
     "final_state": "q13",
-    "reason": null,
     "characters_read": 13,
+    "rejection_reason": null,
     "trace": [],
     "dfa_runtime_ms": 0,
-    "timestamp": "2026-11-30T08:00:00.000Z"
-  }
+    "workflow_duration_ms": 0,
+    "validated_at": "2026-11-30T08:00:00.000Z"
+  },
+  "error": null
 }
 ```
 
@@ -337,19 +343,28 @@ Jangan menjanjikan exactly-once processing.
   "success": true,
   "data": {
     "record_id": "native-row-id",
+    "request_id": "client-generated-unique-id",
     "nim": "241110244131",
-    "status": "REJECTED",
+    "status": "Rejected",
     "final_state": "q12",
-    "reason": "INSUFFICIENT_LENGTH",
     "characters_read": 12,
+    "rejection_reason": "INSUFFICIENT_LENGTH",
     "trace": [],
     "dfa_runtime_ms": 0,
-    "timestamp": "2026-11-30T08:00:00.000Z"
-  }
+    "workflow_duration_ms": 0,
+    "validated_at": "2026-11-30T08:00:00.000Z"
+  },
+  "error": null
 }
 ```
 
 Nilai runtime dan trace di atas merupakan contoh struktur, bukan hasil pengukuran aktual.
+
+#### Status implementasi validasi
+
+WF-01 ID `PoH2bODjVSsIycyy` telah memublikasikan `POST /api/validation`. Uji HTTP (2026-12-07) membuktikan: Accepted `1234567890123` → `q13`; Rejected input 12 digit → `q12`; leading zero dipertahankan; karakter non-digit → `qE`; retry identik mengembalikan row yang sama; request ID sama dengan NIM berbeda → 409 `REQUEST_CONFLICT`; counter 30 → 429 dengan `Retry-After`; token hilang/invalid/expired → 401. NIM atau request ID tidak valid → 400. Fixtures dibersihkan setelah tes.
+
+Batas cakupan WF-01: dashboard, history/detail/delete, dan pemeriksaan ownership record belum dibuat.
 
 ### 6.4 GET `/api/student/history`
 
@@ -363,10 +378,10 @@ Query parameter:
 
 | Parameter | Tipe | Keterangan |
 |---|---|---|
-| `status` | String | Filter ACCEPTED atau REJECTED |
+| `status` | String | Filter `Accepted` atau `Rejected` |
 | `nim` | String | Pencarian NIM |
-| `start_date` | Date | Awal rentang tanggal |
-| `end_date` | Date | Akhir rentang tanggal |
+| `date_from` | ISO 8601 | Awal rentang tanggal |
+| `date_to` | ISO 8601 | Akhir rentang tanggal |
 | `cursor` | String | Penanda halaman berikutnya |
 | `limit` | Number | Jumlah data, maksimal 10 |
 

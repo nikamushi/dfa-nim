@@ -5,7 +5,7 @@
 |---|---|
 | Proyek | DFA-NIM |
 | Versi | 1.0 |
-| Status | Phase 2 complete; Phase 3 in progress (3.1 DONE; WF-04 published; 3.2–3.3 partial) |
+| Status | Phase 2 complete; Phase 3 in progress (3.1 done; WF-01/WF-04 published; 3.2–3.3 partial; 3.4 implemented) |
 | Referensi | `docs/prd.md` |
 
 ## 1. Tujuan
@@ -367,15 +367,15 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 
 ### 3.2 Student Session
 
-- [x] Membuat aksi session initialization pada WF-04. — endpoint publik WF-01 belum dibuat
+- [x] Membuat endpoint `POST /api/session/init` pada WF-01 dan aksi session initialization pada WF-04.
 - [x] Menghasilkan token acak.
 - [x] Menyimpan hash token.
 - [x] Mengatur masa berlaku 30 hari.
 - [x] Memvalidasi session melalui guard WF-04.
-- [ ] Menangani session kedaluwarsa pada guard WF-04. — cabang sudah dikonfigurasi, uji runtime belum dilakukan
+- [x] Menangani session kedaluwarsa pada guard WF-04. — diuji melalui endpoint validation publik
 - [ ] Membatasi akses berdasarkan session ownership. — menunggu integrasi WF-01
 
-**Bukti uji WF-04 (2026-12-07):** workflow `Vv7k04GKQqTG7Cs2`, sudah dipublikasikan. Eksekusi `48` membuat sesi dengan expiry 30 hari; `49` menerima token valid dan menghasilkan native session ID; `50` menolak token invalid. Baris sesi uji dibersihkan. `POST /api/session/init`, endpoint student, dan pemeriksaan ownership belum selesai tanpa WF-01.
+**Bukti uji (2026-12-07):** WF-01 `PoH2bODjVSsIycyy` dan WF-04 `Vv7k04GKQqTG7Cs2` dipublikasikan. HTTP `POST /api/session/init` → 200; token 64 karakter hex (256 bit), expiry 30 hari, `anonymous_sessions` menyimpan `token_hash` tanpa token mentah. HTTP validation dengan sesi yang dimundurkan expiry-nya → 401 `SESSION_EXPIRED`; tidak ada validation row dibuat. Semua row sintetis dibersihkan; tabel sesi kembali 0 row.
 
 ### 3.3 Lecturer Authentication
 
@@ -393,21 +393,41 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 
 **Bukti uji WF-04 (2026-12-07):** crypto probe execution `47`; bad password `68`; successful login `69`; single-session invalidation `56–57`; password change and token invalidation `70–73`; logout and token invalidation `74–75`. Setelah mitigasi enumerasi waktu, eksekusi `78` (username tidak ada) dan `79` (password salah) sama-sama menghasilkan `INVALID_CREDENTIALS`; waktu node scrypt 61 ms dan 66 ms. Login benar pasca-perubahan berhasil pada `80`. Akun dosen sintetis telah dihapus. WF-04 menonaktifkan penyimpanan payload eksekusi sukses/gagal/manual/progres agar rahasia tidak tertinggal di execution history.
 
-**Batas subfase:** 3.2 belum selesai sampai WF-01 menyediakan endpoint dan ownership checks. 3.3 belum selesai sampai bootstrap akun awal dilakukan aman; endpoint HTTP dan otorisasi masih menunggu WF-02.
+**Batas subfase:** 3.2 belum selesai sampai endpoint detail/riwayat/penghapusan WF-01 menerapkan ownership checks. 3.3 belum selesai sampai bootstrap akun awal dilakukan aman; endpoint HTTP dan otorisasi masih menunggu WF-02.
 
 Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 
 ### 3.4 Validation API
 
-- [ ] Membuat webhook validasi.
-- [ ] Mengintegrasikan DFA Engine.
-- [ ] Mengintegrasikan Student Session Guard.
-- [ ] Menyimpan hasil validasi.
-- [ ] Menambahkan request_id.
-- [ ] Menangani retry request.
-- [ ] Menangani rate limit.
-- [ ] Mengembalikan JSON response.
-- [ ] Mengatur HTTP status code.
+- [x] Membuat webhook validasi (`POST /api/validation`).
+- [x] Mengintegrasikan DFA Engine WF-03.
+- [x] Mengintegrasikan Student Session Guard WF-04.
+- [x] Menyimpan hasil validasi pada `validation_history`.
+- [x] Menambahkan dan memvalidasi `request_id`.
+- [x] Menangani retry request secara best-effort; payload berbeda dengan ID sama → 409.
+- [x] Menangani rate limit 30 validasi/menit per sesi.
+- [x] Mengembalikan JSON response.
+- [x] Mengatur HTTP status code.
+
+**Bukti uji HTTP (2026-12-07):**
+
+| Skenario | Hasil |
+|---|---|
+| NIM `1234567890123` | 200 Accepted, `q13`, tersimpan |
+| Retry request ID dan payload sama | 200; row ID sama, tidak membuat duplikat |
+| Request ID sama, payload NIM berbeda | 409 `REQUEST_CONFLICT` |
+| NIM `123456789012` | 200 Rejected, `q12`, tersimpan |
+| Leading zero `0011102441317` | 200 Accepted; input mentah dipertahankan |
+| Karakter non-digit | 200 Rejected, `qE`, `NON_DIGIT_CHARACTER` |
+| Session tanpa token / token invalid | 401 `SESSION_INVALID` |
+| Session kedaluwarsa | 401 `SESSION_EXPIRED`; tidak ada row validasi |
+| NIM hilang / request ID kosong | 400 `MISSING_FIELD` / `INVALID_REQUEST_ID` |
+| Counter sesi pada batas 30 | 429 `RATE_LIMIT_EXCEEDED`, header `Retry-After: 59` |
+| Pembersihan fixture | Semua row uji di `validation_history` dan `anonymous_sessions` dihapus; kedua tabel kembali 0 row |
+
+WF-01 ID `PoH2bODjVSsIycyy` dipublikasikan. Payload eksekusi sukses, gagal, manual, dan progres tidak disimpan karena request/response memuat bearer token.
+
+Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 
 ### 3.5 History API
 

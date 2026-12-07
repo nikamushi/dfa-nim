@@ -120,6 +120,10 @@ flowchart TD
 - Setiap validasi berhasil diproses disimpan sebagai record baru.
 - Hasil Rejected tetap disimpan sebagai hasil validasi.
 
+### Current implementation status (2026-12-07)
+
+WF-01 (`PoH2bODjVSsIycyy`) telah dipublikasikan dengan `POST /api/session/init` dan `POST /api/validation`. Validasi memanggil WF-04 untuk session guard/rate limit dan WF-03 untuk DFA, lalu menyimpan hasil pada `validation_history`. Dashboard, history/detail/delete, dan pemeriksaan ownership record belum dibuat.
+
 ## 5. WF-02 — Lecturer API
 
 ### Responsibility
