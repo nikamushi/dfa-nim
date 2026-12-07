@@ -5,7 +5,7 @@
 |---|---|
 | Proyek | DFA-NIM |
 | Versi | 1.0 |
-| Status | Phase 0 complete; Phase 1 not started |
+| Status | Phase 1 complete; Phase 2 not started |
 | Referensi | `docs/prd.md` |
 
 ## 1. Tujuan
@@ -263,12 +263,12 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 
 ### 1.3 Design Foundation
 
-- [ ] Menentukan design tokens.
-- [ ] Menentukan warna utama.
-- [ ] Menentukan tipografi.
-- [ ] Menentukan border dan shadow.
-- [ ] Menentukan komponen dasar.
-- [ ] Memeriksa responsivitas awal.
+- [x] Menentukan design tokens. — blok `@theme` di `src/styles/globals.css`, mengikuti `docs/DesignSystem.md` §14
+- [x] Menentukan warna utama. — Paper `#F5F1E8`, Blue `#0000FF`, Magenta `#FF00FF`, Green `#00FF00`, Cyan `#00FFFF`, Black, White, plus token semantik
+- [x] Menentukan tipografi. — Inter (UI) dan JetBrains Mono (NIM/state/trace) dimuat di `index.html`; skala `display`–`h4` sebagai token
+- [x] Menentukan border dan shadow. — border 2px hitam pada komponen; `shadow-sm/md/lg` = 3/5/7px hard offset; radius 2/4/6px
+- [x] Menentukan komponen dasar. — `src/components/ui/{button,input,card,badge}.tsx` sesuai §8.1–8.4
+- [x] Memeriksa responsivitas awal. — layout fluid (`min-h-svh`, `max-w-2xl`, padding `px-6`), tanpa lebar tetap; breakpoint Tailwind default tetap utuh; `npm run build` lolos
 
 **Deliverable:**
 - Repository awal.
