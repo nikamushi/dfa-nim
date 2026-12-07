@@ -294,17 +294,17 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 
 ### 2.2 DFA Workflow
 
-- [ ] Membuat workflow DFA Engine.
-- [ ] Menerima input mentah.
-- [ ] Memproses karakter secara berurutan.
-- [ ] Memproses digit ASCII.
-- [ ] Menangani karakter non-digit.
-- [ ] Menangani karakter tambahan.
-- [ ] Menghasilkan state akhir.
-- [ ] Menghasilkan status Accepted atau Rejected.
-- [ ] Menghasilkan rejection reason.
-- [ ] Menghasilkan transition trace.
-- [ ] Mengukur DFA runtime.
+- [x] Membuat workflow DFA Engine. — `DFA-NIM | WF-03 | DFA Engine` (`Ll9Se1toWAACmaNI`), dipublikasikan
+- [x] Menerima input mentah. — Execute Workflow Trigger menerima `nim` tanpa trim/normalisasi
+- [x] Memproses karakter secara berurutan. — perulangan `for...of Array.from(nim)` di node `Run DFA Transitions`
+- [x] Memproses digit ASCII. — uji `^[0-9]$`, lanjut ke state berikutnya
+- [x] Menangani karakter non-digit. — masuk `qE`, `rejection_reason = NON_DIGIT_CHARACTER`
+- [x] Menangani karakter tambahan. — state `q13` + karakter apa pun → `qE`, `rejection_reason = EXCESS_LENGTH`
+- [x] Menghasilkan state akhir. — `final_state` per hasil eksekusi
+- [x] Menghasilkan status Accepted atau Rejected. — `status` hanya `Accepted` bila akhir `q13`
+- [x] Menghasilkan rejection reason. — `INSUFFICIENT_LENGTH`, `NON_DIGIT_CHARACTER`, `EXCESS_LENGTH`
+- [x] Menghasilkan transition trace. — array `position`, `character`, `from_state`, `to_state`, maksimum 14 langkah
+- [x] Mengukur DFA runtime. — `dfa_runtime_ms` dari `Date.now()`, integer ms, terpisah dari durasi workflow
 
 ### 2.3 DFA Testing
 
