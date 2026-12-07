@@ -31,7 +31,7 @@ erDiagram
         datetime created_at
         datetime expires_at
         int rate_limit_count
-        datetime rate_limit_window
+        datetime rate_limit_window_start
     }
 
     VALIDATION_HISTORY {
@@ -39,7 +39,7 @@ erDiagram
         string session_id FK
         string nim
         string status
-        datetime validated_at
+        datetime timestamp
         string rejection_reason
         string trace_json
         float dfa_runtime_ms
@@ -54,19 +54,22 @@ erDiagram
         string password_hash
         string password_salt
         string active_token_hash
-        datetime active_token_expires_at
+        datetime token_expires_at
         string display_name
     }
 
     WORKFLOW_MONITORING {
         string id PK
         string workflow_key
+        string workflow_name
         string execution_id
-        string execution_status
+        string status
         datetime started_at
         datetime finished_at
         float duration_ms
-        string error_summary
+        string error_message
+        datetime recorded_at
+        string record_source
     }
 ```
 
@@ -93,7 +96,7 @@ Menyimpan informasi sesi anonim yang digunakan mahasiswa untuk mengakses aplikas
 | `created_at` | Datetime | Waktu pembuatan sesi |
 | `expires_at` | Datetime | Waktu kedaluwarsa sesi |
 | `rate_limit_count` | Integer | Counter permintaan dalam window aktif |
-| `rate_limit_window` | Datetime | Awal window rate limit |
+| `rate_limit_window_start` | Datetime | Awal window rate limit |
 
 Ketentuan:
 
@@ -104,7 +107,7 @@ Ketentuan:
 - Setiap operasi mahasiswa harus memverifikasi token.
 - Riwayat validasi tetap disimpan setelah sesi kedaluwarsa.
 
-`rate_limit_count` dan `rate_limit_window` merupakan rancangan awal. Jika implementasi membutuhkan lebih dari satu window atau mekanisme counter yang berbeda, struktur dapat disesuaikan setelah technical spike.
+`rate_limit_count` dan `rate_limit_window_start` merupakan rancangan awal. Jika implementasi membutuhkan lebih dari satu window atau mekanisme counter yang berbeda, struktur dapat disesuaikan setelah technical spike.
 
 ### 4.2 Validation History
 
@@ -118,7 +121,7 @@ Menyimpan seluruh percobaan validasi NIM.
 | `session_id` | String | ID internal sesi anonim |
 | `nim` | String | NIM yang divalidasi |
 | `status` | String | Accepted atau Rejected |
-| `validated_at` | Datetime | Waktu validasi dalam UTC |
+| `timestamp` | Datetime | Waktu validasi dalam UTC |
 | `rejection_reason` | String | Alasan penolakan jika Rejected |
 | `trace_json` | String | Trace DFA dalam format JSON string |
 | `dfa_runtime_ms` | Number | Waktu eksekusi DFA |
@@ -170,7 +173,7 @@ Menyimpan akun dosen dan informasi sesi autentikasi aktif.
 | `password_hash` | String | Hash password |
 | `password_salt` | String | Salt password |
 | `active_token_hash` | String | Hash token sesi aktif |
-| `active_token_expires_at` | Datetime | Waktu kedaluwarsa token |
+| `token_expires_at` | Datetime | Waktu kedaluwarsa token |
 | `display_name` | String | Nama tampilan dosen |
 
 Ketentuan:
@@ -197,12 +200,15 @@ Menyimpan aktivitas eksekusi workflow untuk kebutuhan monitoring.
 |---|---|---|
 | `id` | Native row ID | Identitas record monitoring |
 | `workflow_key` | String | Identitas logis workflow |
+| `workflow_name` | String | Nama tampilan workflow |
 | `execution_id` | String | ID eksekusi jika tersedia |
-| `execution_status` | String | Status eksekusi |
+| `status` | String | Status eksekusi: `SUCCESS` atau `ERROR` |
 | `started_at` | Datetime | Waktu mulai |
 | `finished_at` | Datetime | Waktu selesai |
 | `duration_ms` | Number | Durasi eksekusi |
-| `error_summary` | String | Ringkasan kesalahan jika gagal |
+| `error_message` | String | Ringkasan kesalahan jika gagal, aman untuk ditampilkan |
+| `recorded_at` | Datetime | Waktu pencatatan record |
+| `record_source` | String | `real` atau `demo_seed` |
 
 Ketentuan:
 

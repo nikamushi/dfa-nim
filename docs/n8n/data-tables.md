@@ -221,25 +221,31 @@ Menyimpan catatan eksekusi workflow untuk halaman monitoring dosen.
 | Field | Type | Required | Description |
 |---|---|---:|---|
 | Native row ID | Native ID | Yes | Identitas catatan |
-| `workflow_key` | String | Yes | Identitas workflow |
+| `workflow_key` | String | Yes | Identitas workflow, misalnya `WF-01` |
+| `workflow_name` | String | No | Nama tampilan workflow |
 | `execution_id` | String | No | ID eksekusi n8n |
-| `status` | String | Yes | Status eksekusi |
+| `status` | String | Yes | Status eksekusi: `SUCCESS` atau `ERROR` |
 | `started_at` | Date/Time | Yes | Waktu mulai |
 | `finished_at` | Date/Time | No | Waktu selesai |
 | `duration_ms` | Number | No | Durasi eksekusi |
-| `failure_details` | String | No | Ringkasan kegagalan |
+| `error_message` | String | No | Ringkasan kegagalan yang aman |
+| `recorded_at` | Date/Time | Yes | Waktu pencatatan record |
+| `record_source` | String | Yes | `real` atau `demo_seed` |
 
 ### 7.3 Example Record
 
 ```json
 {
-  "workflow_key": "student_api",
+  "workflow_key": "WF-01",
+  "workflow_name": "Student API",
   "execution_id": "execution-id",
-  "status": "success",
+  "status": "SUCCESS",
   "started_at": "2026-11-30T06:30:00.000Z",
   "finished_at": "2026-11-30T06:30:00.120Z",
   "duration_ms": 120,
-  "failure_details": null
+  "error_message": null,
+  "recorded_at": "2026-11-30T06:30:00.121Z",
+  "record_source": "real"
 }
 ```
 
@@ -258,7 +264,7 @@ Status workflow `active` atau `inactive` pada dashboard merupakan informasi konf
 - Workflow mencatat awal eksekusi jika mekanisme pencatatan tersedia.
 - Workflow mencatat hasil sukses.
 - Error Trigger mencatat kegagalan yang berhasil ditangkap.
-- `failure_details` hanya berisi ringkasan aman.
+- `error_message` hanya berisi ringkasan aman.
 - Jangan menyimpan token, password, atau credential.
 - Field yang tidak tersedia boleh bernilai null.
 

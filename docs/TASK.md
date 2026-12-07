@@ -5,7 +5,7 @@
 |---|---|
 | Proyek | DFA-NIM |
 | Versi | 1.0 |
-| Status | Phase 2 complete; Phase 3 not started |
+| Status | Phase 2 complete; Phase 3 in progress (3.1 DONE) |
 | Referensi | `docs/prd.md` |
 
 ## 1. Tujuan
@@ -343,12 +343,27 @@ Catatan yang muncul saat integrasi: validator per node menolak node Execute Sub-
 
 ### 3.1 Data Tables
 
-- [ ] Membuat `validation_history`.
-- [ ] Membuat `anonymous_sessions`.
-- [ ] Membuat `lecturer_accounts`.
-- [ ] Membuat `workflow_monitoring`.
-- [ ] Menguji operasi CRUD.
-- [ ] Menentukan strategi cursor pagination.
+- [x] Membuat `validation_history`. — sudah ada dari Phase 0; schema diperiksa
+- [x] Membuat `anonymous_sessions`. — sudah ada dari Phase 0; schema diperiksa
+- [x] Membuat `lecturer_accounts`. — sudah ada dari Phase 0; schema diperiksa
+- [x] Membuat `workflow_monitoring`. — sudah ada dari Phase 0; schema diselaraskan
+- [x] Menguji operasi CRUD.
+- [x] Menentukan strategi cursor pagination.
+
+**Bukti eksekusi (2026-12-07):**
+
+| Uji | Detail | Hasil |
+|---|---|---|
+| Inventaris tabel | `search_data_tables` pada project `jNvicyVBzHqj3cyt` | 4 tabel ada: `validation_history` `9UxTjl614tppzE08`, `anonymous_sessions` `Mk2YfNEbVr9oluBq`, `lecturer_accounts` `jfRECaSiPM3k2GX3`, `workflow_monitoring` `DFpTfdhk2JW5utpg` |
+| Schema final | Kolom diperiksa via `search_data_tables` | `validation_history` 10 kolom, `anonymous_sessions` 5, `lecturer_accounts` 6 |
+| Penyelarasan `workflow_monitoring` | `rename_data_table_column` + `add_data_table_column` | `failure_details` → `error_message`; tambah `workflow_name` (string), `recorded_at` (date), `record_source` (string) |
+| CRUD insert/read/update/delete | Workflow probe `YVBTiohAHqG3PEBB`, eksekusi `46` | `insert_id: 1`, `updated_runtime_ms: 7`, `verify_update: true`, `remaining_after_delete: 0`, `verify_delete: true` |
+| Kebersihan data | `get_data_table_rows` pada `validation_history` setelah probe | 0 row; row uji terhapus, probe diarsipkan |
+| Cursor pagination | Keputusan Phase 0 (disetujui 2026-12-05) | keyset `id > last_id`, `id ASC`, 10/halaman, query 11 row, `next_cursor` = ID row ke-10 |
+
+Catatan: `docs/n8n/data-tables.md` §7 dan `docs/ERD.md` §4.4 diselaraskan dengan schema final `workflow_monitoring` (`status`, `error_message`, `recorded_at`, `record_source`) agar konsisten dengan `error-monitoring-workflow.md` dan `demo-seed-workflow.md`. ERD juga diselaraskan untuk field `timestamp`, `rate_limit_window_start`, dan `token_expires_at` yang sebelumnya berbeda dari schema tabel nyata.
+
+Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 
 ### 3.2 Student Session
 
