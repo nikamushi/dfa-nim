@@ -155,9 +155,10 @@ Ketentuan:
 - Salt disimpan bersama hash.
 - Password tidak disimpan dalam plaintext.
 - Verifikasi menggunakan parameter scrypt yang sama.
-- Parameter dan kompatibilitas implementasi harus diuji pada n8n Cloud.
+- Parameter tetap pada implementasi: `N=16384`, `r=8`, `p=1`, key length 64 byte, salt acak 16 byte.
+- Hash dan salt disimpan sebagai hex; token/password mentah tidak disimpan.
 
-**Technical requirement:** implementasi tidak boleh dimulai sebelum ketersediaan scrypt di lingkungan Code node n8n Cloud terbukti.
+**Bukti kompatibilitas (2026-12-07):** `crypto.scryptSync`, `randomBytes`, `createHash`, dan `timingSafeEqual` berhasil diuji pada n8n Cloud Code node, termasuk verifikasi benar/salah. WF-04 memakai parameter yang sama untuk login dan ganti password. Detail eksekusi dicatat di `docs/TASK.md` §3.3.
 
 ### 4.3 Lecturer Login Flow
 

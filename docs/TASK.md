@@ -5,7 +5,7 @@
 |---|---|
 | Proyek | DFA-NIM |
 | Versi | 1.0 |
-| Status | Phase 2 complete; Phase 3 in progress (3.1 DONE) |
+| Status | Phase 2 complete; Phase 3 in progress (3.1 DONE; WF-04 published; 3.2–3.3 partial) |
 | Referensi | `docs/prd.md` |
 
 ## 1. Tujuan
@@ -367,27 +367,35 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 
 ### 3.2 Student Session
 
-- [ ] Membuat workflow session initialization.
-- [ ] Menghasilkan token acak.
-- [ ] Menyimpan hash token.
-- [ ] Mengatur masa berlaku 30 hari.
-- [ ] Memvalidasi session pada setiap request.
-- [ ] Menangani session kedaluwarsa.
-- [ ] Membatasi akses berdasarkan session ownership.
+- [x] Membuat aksi session initialization pada WF-04. — endpoint publik WF-01 belum dibuat
+- [x] Menghasilkan token acak.
+- [x] Menyimpan hash token.
+- [x] Mengatur masa berlaku 30 hari.
+- [x] Memvalidasi session melalui guard WF-04.
+- [x] Menangani session kedaluwarsa pada guard WF-04. — cabang expiry belum diuji runtime
+- [ ] Membatasi akses berdasarkan session ownership. — menunggu integrasi WF-01
+
+**Bukti uji WF-04 (2026-12-07):** workflow `Vv7k04GKQqTG7Cs2`, sudah dipublikasikan. Eksekusi `48` membuat sesi dengan expiry 30 hari; `49` menerima token valid dan menghasilkan native session ID; `50` menolak token invalid. Baris sesi uji dibersihkan. `POST /api/session/init`, endpoint student, dan pemeriksaan ownership belum selesai tanpa WF-01.
 
 ### 3.3 Lecturer Authentication
 
-- [ ] Menyiapkan akun awal dosen.
-- [ ] Membuat password hash menggunakan scrypt.
-- [ ] Menyimpan salt dan parameter hash.
-- [ ] Membuat workflow login.
-- [ ] Membuat token session dosen.
-- [ ] Menyimpan hash token.
-- [ ] Mengatur masa berlaku satu jam.
-- [ ] Membatalkan session lama saat login baru.
-- [ ] Membuat workflow logout.
-- [ ] Membuat workflow ganti password.
-- [ ] Menguji autentikasi dan otorisasi.
+- [ ] Menyiapkan akun awal dosen. — provisioning harus dilakukan pengelola pada lingkungan aman; tidak ada akun uji tersisa
+- [x] Membuat password hash menggunakan scrypt.
+- [x] Menyimpan salt dan menetapkan parameter hash teruji (`N=16384`, `r=8`, `p=1`, key 64 byte).
+- [x] Membuat aksi login pada WF-04. — endpoint publik WF-02 belum dibuat
+- [x] Membuat token session dosen.
+- [x] Menyimpan hash token.
+- [x] Mengatur masa berlaku satu jam.
+- [x] Membatalkan session lama saat login baru.
+- [x] Membuat aksi logout pada WF-04.
+- [x] Membuat aksi ganti password pada WF-04.
+- [x] Menguji auth sub-workflow (credential/session). — pengujian endpoint authorization WF-02 masih menunggu WF-02.
+
+**Bukti uji WF-04 (2026-12-07):** crypto probe execution `47`; bad password `68`; successful login `69`; single-session invalidation `56–57`; password change and token invalidation `70–73`; logout and token invalidation `74–75`. Akun dosen sintetis telah dihapus. WF-04 menonaktifkan penyimpanan payload eksekusi sukses/gagal/manual/progres agar rahasia tidak tertinggal di execution history.
+
+**Batas subfase:** 3.2 belum selesai sampai WF-01 menyediakan endpoint dan ownership checks. 3.3 belum selesai sampai bootstrap akun awal dilakukan aman; endpoint HTTP dan otorisasi masih menunggu WF-02.
+
+Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 
 ### 3.4 Validation API
 

@@ -66,9 +66,9 @@ Ketentuan:
 - Hash password dibuat menggunakan scrypt dengan salt acak.
 - Salt dan hash disimpan di `lecturer_accounts`.
 
-Sebelum implementasi, pastikan fungsi scrypt benar-benar tersedia di n8n Cloud Code Node.
+Kompatibilitas scrypt pada n8n Cloud Code Node telah terbukti pada 2026-12-07. WF-04 menggunakan `N=16384`, `r=8`, `p=1`, key length 64 byte, dan salt acak 16 byte. Password tetap tidak boleh ditanam di workflow JSON atau repository.
 
-Jika tidak tersedia, hentikan implementasi autentikasi dan evaluasi alternatif yang kompatibel. Jangan mengganti password hashing dengan SHA-256.
+Provisioning akun awal masih memerlukan tindakan pengelola di lingkungan aman. Tidak ada akun dosen produksi yang ditinggalkan setelah tes; jangan mengisi kredensial contoh ke workflow atau repository.
 
 ### 4.2 Login
 
@@ -125,6 +125,22 @@ Seluruh endpoint dosen selain login harus:
 6. Mengizinkan operasi jika token valid.
 
 Logout dan pergantian password juga harus melalui autentikasi.
+
+### 4.6 Status WF-04 dan Bukti Uji
+
+WF-04 (`DFA-NIM | WF-04 | Shared Authentication`, ID `Vv7k04GKQqTG7Cs2`) telah dipublikasikan sebagai sub-workflow. Aksi login, verifikasi token, logout, dan ganti password sudah tersedia; ini belum berarti endpoint publik WF-02 selesai.
+
+| Uji sub-workflow | Eksekusi | Hasil |
+|---|---:|---|
+| `crypto` scrypt, randomBytes, hash, timingSafeEqual | 47 | Berhasil; scrypt N=16384/r=8/p=1, key 64 byte, salt 16 byte |
+| Password salah | 68 | `INVALID_CREDENTIALS` |
+| Login benar | 69 | Token dibuat dan masa berlaku satu jam |
+| Login kedua menginvalidasi token pertama | 56–57 | Token login pertama ditolak setelah login kedua |
+| Ganti password | 70 | Berhasil; sesi aktif diinvalidasi |
+| Login dengan password lama / baru | 72–73 | Password lama ditolak; password baru diterima |
+| Logout dan pemakaian ulang token | 74–75 | Logout berhasil; token lama ditolak |
+
+Akun uji dan sesi sintetis telah dihapus setelah pengujian. Payload eksekusi sukses, gagal, manual, dan progres node kini tidak disimpan agar password/token tidak tertinggal di execution history. Uji batas rate limit serta HTTP/Authorization endpoint WF-02 masih menunggu workflow API.
 
 ## 5. Struktur Umum WF-02
 

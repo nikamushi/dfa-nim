@@ -466,7 +466,7 @@ Audit dianggap selesai ketika:
 - [ ] Perbedaan keputusan DFA dan visualisasi dijelaskan.
 - [ ] Batasan idempotency didokumentasikan.
 - [ ] Session ownership ditetapkan.
-- [ ] Kompatibilitas scrypt diuji.
+- [x] Kompatibilitas scrypt diuji. — n8n Cloud execution `47`; `scryptSync`, `randomBytes`, `createHash`, `timingSafeEqual` berhasil; detail di `docs/TASK.md` §3.3.
 - [ ] Keterbatasan rate limiting dicatat.
 - [ ] Strategi pagination diuji.
 - [ ] Monitoring workflow diverifikasi.

@@ -220,7 +220,7 @@ Menyediakan logika autentikasi yang digunakan oleh Student API dan Lecturer API.
 - Jangan menyimpan password plaintext.
 - Jangan menggunakan SHA-256 sebagai password hashing.
 
-Kompatibilitas scrypt harus dibuktikan pada n8n Cloud sebelum autentikasi dosen diimplementasikan.
+Kompatibilitas scrypt terbukti pada n8n Cloud (2026-12-07): `scryptSync`, `randomBytes`, `createHash`, dan `timingSafeEqual` berhasil. WF-04 (`Vv7k04GKQqTG7Cs2`) telah dipublikasikan sebagai sub-workflow; batas scrypt `N=16384, r=8, p=1`, key 64 byte, salt 16 byte. Execution payload sukses, gagal, manual, dan progres node tidak disimpan untuk mencegah password/token tersimpan di history. Endpoint WF-01/WF-02 dan provisioning akun awal tetap dikerjakan pada subfase berikutnya.
 
 ## 8. WF-05 — Error Monitoring
 

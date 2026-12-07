@@ -161,6 +161,12 @@ Ketentuan:
 - Waktu kedaluwarsa ditentukan oleh server.
 - Jika penyimpanan sesi gagal, jangan mengirim response sukses.
 
+#### Status implementasi autentikasi sesi
+
+WF-04 (`DFA-NIM | WF-04 | Shared Authentication`, ID `Vv7k04GKQqTG7Cs2`) telah menyediakan aksi internal `create_session` dan `verify_student`. Uji sub-workflow 2026-12-07: eksekusi `48` membuat token 30 hari, `49` menerima token valid dan mengembalikan session ID internal, `50` menolak token tidak valid. Token mentah hanya keluar dari aksi pembuatan sesi; tabel menyimpan hash SHA-256.
+
+Batas cakupan: endpoint publik `POST /api/session/init`, pemeriksaan masa kedaluwarsa melalui uji runtime, serta pembatasan kepemilikan pada endpoint riwayat masih menunggu WF-01. Jangan menganggap seluruh Student API selesai hanya karena guard WF-04 tersedia.
+
 ### 6.2 GET `/api/student/dashboard`
 
 **Tujuan:** Menampilkan statistik aktivitas mahasiswa.
