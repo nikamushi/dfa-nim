@@ -252,14 +252,14 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 
 ### 1.2 Frontend Foundation
 
-- [ ] Membuat proyek React menggunakan Vite.
-- [ ] Mengaktifkan TypeScript.
-- [ ] Mengonfigurasi Tailwind CSS.
-- [ ] Memasang React Router.
-- [ ] Menyiapkan Context API.
-- [ ] Menyiapkan struktur feature-based.
-- [ ] Mengonfigurasi Vite proxy.
-- [ ] Menguji frontend dan proxy.
+- [x] Membuat proyek React menggunakan Vite. — Vite 8.4.1, `src/main.tsx` merender `RouterProvider`
+- [x] Mengaktifkan TypeScript. — `tsconfig.app.json` strict, `npm run build` lolos (`tsc -b && vite build`)
+- [x] Mengonfigurasi Tailwind CSS. — `tailwindcss` + `@tailwindcss/vite` v4; `@import 'tailwindcss'` di `src/styles/globals.css`
+- [x] Memasang React Router. — `react-router` v8; `createBrowserRouter` di `src/app/router.tsx`
+- [x] Menyiapkan Context API. — `src/app/providers.tsx` sebagai composition root; context sesi/auth menyusul Phase 3
+- [x] Menyiapkan struktur feature-based. — `features/landing`, `components/{layout,shared,ui}`, `app/`
+- [x] Mengonfigurasi Vite proxy. — `/api` → `N8N_WEBHOOK_BASE_URL`, tetap seperti 0.2
+- [x] Menguji frontend dan proxy. — `npm run build` lolos; dev server menyajikan halaman; proxy sudah dibuktikan di 0.2
 
 ### 1.3 Design Foundation
 
