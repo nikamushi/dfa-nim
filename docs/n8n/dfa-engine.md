@@ -488,3 +488,49 @@ Jangan memasukkan waktu database atau proses autentikasi ke `dfa_runtime_ms`.
 - [ ] Automatic simulation berjalan.
 - [ ] Reset tidak mengirim validasi baru.
 - [ ] DFA runtime diukur terpisah dari workflow duration.
+
+---
+
+## 15. Formal Model vs Implementation
+
+Pemeriksaan konsistensi (2026-12-07) terhadap WF-03 (`Ll9Se1toWAACmaNI`):
+
+| Elemen formal | Implementasi |
+|---|---|
+| `Q = {q0..q13, qE}` | Nama state dipakai apa adanya sebagai string; tidak ada state tambahan |
+| `Σ = {0..9}` | Uji `^[0-9]$` per karakter, bukan `Number()` atau `parseInt()` |
+| `δ(qi, d) = q(i+1)` untuk `0 ≤ i < 13` | `'q' + (Number(state.slice(1)) + 1)` |
+| `δ(qi, c) = qE` untuk `c ∉ Σ` | Cabang `else` → `qE`, `rejection_reason = NON_DIGIT_CHARACTER` |
+| `δ(q13, c) = qE` | Cabang khusus sebelum uji digit, `rejection_reason = EXCESS_LENGTH` |
+| Self-loop `qE` | Tidak dicatat; perulangan berhenti begitu `qE` tercapai |
+| `F = {q13}` | `status = Accepted` hanya jika `state === 'q13'` |
+| Iterasi berdasarkan Unicode code point | `Array.from(nim)` |
+| Bahasa `L = {w ∈ Σ* : |w| = 13}` | Hasil uji 2.3 sesuai: 13 digit diterima, selain itu ditolak |
+
+Implementasi berhenti lebih awal saat `qE`, sehingga trace maksimum 14 langkah (13 digit + karakter ke-14).
+
+`nim` yang bukan string bukan urusan WF-03: pemanggil wajib memvalidasi tipe. Code node melempar error jika `typeof nim !== 'string'`.
+
+---
+
+## 16. WF-03 Implementation Notes
+
+Workflow: `DFA-NIM | WF-03 | DFA Engine` (`Ll9Se1toWAACmaNI`), dipublikasikan.
+
+| Node | Tipe | Peran |
+|---|---|---|
+| `Execute DFA Engine` | Execute Workflow Trigger 1.3 | Menerima input `nim` (string) dari workflow pemanggil |
+| `Run DFA Transitions` | Code 2 (`runOnceForEachItem`) | Menjalankan algoritma DFA dan menyusun hasil |
+
+Output per item:
+
+| Field | Type |
+|---|---|
+| `status` | `Accepted` atau `Rejected` |
+| `final_state` | `q0`–`q13` atau `qE` |
+| `characters_read` | integer, jumlah karakter yang benar-benar diproses |
+| `rejection_reason` | `null` atau `INSUFFICIENT_LENGTH` / `NON_DIGIT_CHARACTER` / `EXCESS_LENGTH` |
+| `trace` | array langkah `position`, `character`, `from_state`, `to_state` |
+| `dfa_runtime_ms` | integer milidetik dari `Date.now()`; resolusi 1 ms |
+
+Catatan pemanggilan: node Execute Sub-workflow 1.4 membutuhkan `workflowId` sebagai resource locator (`{ __rl: true, mode: 'id', value: '<id>' }`) dan `workflowInputs` bertipe `defineBelow`. Ekspresi `={{ 'id' }}` gagal saat runtime dengan pesan `No information about the workflow to execute found`. Validator node menolak bentuk resource locator; `validate_workflow` pada graf penuh menerimanya, jadi validasi per node bukan acuan untuk node ini.

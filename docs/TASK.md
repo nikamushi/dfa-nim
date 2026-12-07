@@ -283,14 +283,14 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 
 ### 2.1 Formal Model
 
-- [ ] Menetapkan definisi formal DFA.
-- [ ] Menetapkan himpunan state.
-- [ ] Menetapkan alfabet input implementasi.
-- [ ] Menetapkan initial state.
-- [ ] Menetapkan accepting state.
-- [ ] Menetapkan dead state.
-- [ ] Menetapkan fungsi transisi.
-- [ ] Memeriksa konsistensi formal dan implementasi.
+- [x] Menetapkan definisi formal DFA. — `docs/n8n/dfa-engine.md` §3: `M = (Q, Σ, δ, q0, F)`
+- [x] Menetapkan himpunan state. — `Q = {q0, q1, …, q13, qE}`, 15 state
+- [x] Menetapkan alfabet input implementasi. — `Σ = {0..9}`; karakter lain di luar alfabet formal masuk `qE`
+- [x] Menetapkan initial state. — `q0`
+- [x] Menetapkan accepting state. — `F = {q13}`
+- [x] Menetapkan dead state. — `qE` dengan self-loop, proses berhenti saat mencapainya
+- [x] Menetapkan fungsi transisi. — `δ(qi, d) = q(i+1)` untuk digit, `δ(qi, c) = qE` untuk non-digit, `δ(q13, c) = qE`
+- [x] Memeriksa konsistensi formal dan implementasi. — tabel pemetaan di `docs/n8n/dfa-engine.md` §15; cocok dengan WF-03
 
 ### 2.2 DFA Workflow
 
