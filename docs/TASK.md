@@ -391,7 +391,7 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 - [x] Membuat aksi ganti password pada WF-04.
 - [x] Menguji auth sub-workflow (credential/session). — pengujian endpoint authorization WF-02 masih menunggu WF-02.
 
-**Bukti uji WF-04 (2026-12-07):** crypto probe execution `47`; bad password `68`; successful login `69`; single-session invalidation `56–57`; password change and token invalidation `70–73`; logout and token invalidation `74–75`. Akun dosen sintetis telah dihapus. WF-04 menonaktifkan penyimpanan payload eksekusi sukses/gagal/manual/progres agar rahasia tidak tertinggal di execution history.
+**Bukti uji WF-04 (2026-12-07):** crypto probe execution `47`; bad password `68`; successful login `69`; single-session invalidation `56–57`; password change and token invalidation `70–73`; logout and token invalidation `74–75`. Setelah mitigasi enumerasi waktu, eksekusi `78` (username tidak ada) dan `79` (password salah) sama-sama menghasilkan `INVALID_CREDENTIALS`; waktu node scrypt 61 ms dan 66 ms. Login benar pasca-perubahan berhasil pada `80`. Akun dosen sintetis telah dihapus. WF-04 menonaktifkan penyimpanan payload eksekusi sukses/gagal/manual/progres agar rahasia tidak tertinggal di execution history.
 
 **Batas subfase:** 3.2 belum selesai sampai WF-01 menyediakan endpoint dan ownership checks. 3.3 belum selesai sampai bootstrap akun awal dilakukan aman; endpoint HTTP dan otorisasi masih menunggu WF-02.
 

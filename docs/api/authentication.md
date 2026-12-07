@@ -116,7 +116,7 @@ sequenceDiagram
 ### 3.5 Session Security
 
 - Token dibuat menggunakan sumber random yang aman secara kriptografis.
-- Token memiliki entropi tinggi, direkomendasikan minimal 256 bit.
+- Token memiliki entropi tinggi, direkomendasikan minimal 256 bit. WF-04 menggunakan `crypto.randomBytes(32)` (256 bit) untuk token mahasiswa dan dosen.
 - Token tidak dimasukkan ke URL.
 - Token tidak ditulis ke log.
 - Token tidak ditampilkan dalam halaman.
@@ -143,7 +143,7 @@ Proses setup tidak boleh memasukkan password ke workflow JSON, frontend source c
 
 ### 4.2 Password Hashing
 
-Algoritma yang direncanakan:
+Algoritma yang digunakan:
 
 ```text
 scrypt
@@ -158,7 +158,7 @@ Ketentuan:
 - Parameter tetap pada implementasi: `N=16384`, `r=8`, `p=1`, key length 64 byte, salt acak 16 byte.
 - Hash dan salt disimpan sebagai hex; token/password mentah tidak disimpan.
 
-**Bukti kompatibilitas (2026-12-07):** `crypto.scryptSync`, `randomBytes`, `createHash`, dan `timingSafeEqual` berhasil diuji pada n8n Cloud Code node, termasuk verifikasi benar/salah. WF-04 memakai parameter yang sama untuk login dan ganti password. Detail eksekusi dicatat di `docs/TASK.md` §3.3.
+**Bukti kompatibilitas (2026-12-07):** `crypto.scryptSync`, `randomBytes`, `createHash`, dan `timingSafeEqual` berhasil diuji pada n8n Cloud Code node, termasuk verifikasi benar/salah. WF-04 memakai parameter yang sama untuk login dan ganti password. Username tidak ditemukan dan password salah menghasilkan error identik; jalur username tidak ditemukan juga menjalankan scrypt dengan data dummy untuk mengurangi perbedaan waktu yang mencolok. Ini bukan jaminan constant-time pada n8n Cloud/jaringan. Detail eksekusi dicatat di `docs/TASK.md` §3.3.
 
 ### 4.3 Lecturer Login Flow
 

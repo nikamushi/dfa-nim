@@ -70,6 +70,8 @@ Kompatibilitas scrypt pada n8n Cloud Code Node telah terbukti pada 2026-12-07. W
 
 Provisioning akun awal masih memerlukan tindakan pengelola di lingkungan aman. Tidak ada akun dosen produksi yang ditinggalkan setelah tes; jangan mengisi kredensial contoh ke workflow atau repository.
 
+Untuk mengurangi enumerasi username berbasis waktu, WF-04 tetap menjalankan scrypt dan `timingSafeEqual` dengan salt/hash dummy berukuran sama ketika akun tidak ditemukan. Ini mengurangi perbedaan jalur yang jelas, tetapi bukan jaminan constant-time pada n8n Cloud atau jaringan.
+
 ### 4.2 Login
 
 Dosen memasukkan username dan password.
@@ -133,8 +135,9 @@ WF-04 (`DFA-NIM | WF-04 | Shared Authentication`, ID `Vv7k04GKQqTG7Cs2`) telah d
 | Uji sub-workflow | Eksekusi | Hasil |
 |---|---:|---|
 | `crypto` scrypt, randomBytes, hash, timingSafeEqual | 47 | Berhasil; scrypt N=16384/r=8/p=1, key 64 byte, salt 16 byte |
-| Password salah | 68 | `INVALID_CREDENTIALS` |
-| Login benar | 69 | Token dibuat dan masa berlaku satu jam |
+| Password salah pada akun yang ada | 79 | `INVALID_CREDENTIALS`; node scrypt 66 ms |
+| Username tidak ditemukan | 78 | `INVALID_CREDENTIALS`; node scrypt 61 ms |
+| Login benar setelah mitigasi | 80 | Token dibuat dan masa berlaku satu jam |
 | Login kedua menginvalidasi token pertama | 56–57 | Token login pertama ditolak setelah login kedua |
 | Ganti password | 70 | Berhasil; sesi aktif diinvalidasi |
 | Login dengan password lama / baru | 72–73 | Password lama ditolak; password baru diterima |

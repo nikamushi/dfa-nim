@@ -163,7 +163,7 @@ Ketentuan:
 
 #### Status implementasi autentikasi sesi
 
-WF-04 (`DFA-NIM | WF-04 | Shared Authentication`, ID `Vv7k04GKQqTG7Cs2`) telah menyediakan aksi internal `create_session` dan `verify_student`. Uji sub-workflow 2026-12-07: eksekusi `48` membuat token 30 hari, `49` menerima token valid dan mengembalikan session ID internal, `50` menolak token tidak valid. Token mentah hanya keluar dari aksi pembuatan sesi; tabel menyimpan hash SHA-256.
+WF-04 (`DFA-NIM | WF-04 | Shared Authentication`, ID `Vv7k04GKQqTG7Cs2`) telah menyediakan aksi internal `create_session` dan `verify_student`. Uji sub-workflow 2026-12-07: eksekusi `48` membuat token acak 32 byte (256 bit) dengan expiry 30 hari, `49` menerima token valid dan mengembalikan session ID internal, `50` menolak token tidak valid. Token mentah hanya keluar dari aksi pembuatan sesi; tabel menyimpan hash SHA-256.
 
 Batas cakupan: endpoint publik `POST /api/session/init`, pemeriksaan masa kedaluwarsa melalui uji runtime, serta pembatasan kepemilikan pada endpoint riwayat masih menunggu WF-01. Jangan menganggap seluruh Student API selesai hanya karena guard WF-04 tersedia.
 
