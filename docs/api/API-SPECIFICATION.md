@@ -110,8 +110,8 @@ Asia/Makassar
 | GET | `/api/student/dashboard` | Student | Statistik mahasiswa |
 | POST | `/api/validation` | Student | Validasi NIM |
 | GET | `/api/student/history` | Student | Riwayat mahasiswa |
-| GET | `/api/student/history/:id` | Student | Detail riwayat sendiri |
-| DELETE | `/api/student/history/:id` | Student | Menghapus satu record |
+| GET | `/api/student/history?id={record_id}` | Student | Detail riwayat sendiri |
+| DELETE | `/api/student/history?id={record_id}` | Student | Menghapus satu record |
 | DELETE | `/api/student/history` | Student | Menghapus beberapa record terpilih |
 
 ### 4.2 Lecturer API
@@ -122,12 +122,14 @@ Asia/Makassar
 | POST | `/api/lecturer/logout` | Lecturer | Logout dosen |
 | GET | `/api/lecturer/dashboard` | Lecturer | Statistik keseluruhan |
 | GET | `/api/lecturer/history` | Lecturer | Seluruh riwayat |
-| GET | `/api/lecturer/history/:id` | Lecturer | Detail validasi |
-| DELETE | `/api/lecturer/history/:id` | Lecturer | Menghapus satu record |
+| GET | `/api/lecturer/history?id={record_id}` | Lecturer | Detail validasi |
+| DELETE | `/api/lecturer/history?id={record_id}` | Lecturer | Menghapus satu record |
 | DELETE | `/api/lecturer/history` | Lecturer | Menghapus seluruh riwayat |
 | GET | `/api/lecturer/monitoring` | Lecturer | Monitoring workflow |
 | GET | `/api/lecturer/settings` | Lecturer | Informasi akun dan pengaturan |
 | PATCH | `/api/lecturer/settings/password` | Lecturer | Mengubah password |
+
+**Selector untuk satu record:** Detail dan penghapusan satu record menggunakan query parameter `id` pada route history statis, misalnya `GET /api/student/history?id=42`. Ini menjaga path API tetap konsisten; backend tetap wajib memverifikasi ownership sebelum membaca atau menghapus record mahasiswa.
 
 ## 5. Student API
 
@@ -316,6 +318,9 @@ GET /api/student/history
 | `date_to` | ISO 8601 | No | Batas tanggal akhir |
 | `limit` | Integer | No | Jumlah record, default 10 |
 | `cursor` | String | No | Cursor halaman berikutnya |
+| `id` | Native row ID | No | Jika ada, mengambil detail satu record milik sesi aktif |
+
+Tanpa parameter `id`, endpoint mengembalikan halaman riwayat. Dengan `id`, endpoint mengembalikan detail satu record.
 
 **Success response — 200**
 
@@ -349,10 +354,12 @@ Mengambil satu record milik sesi mahasiswa.
 **Endpoint**
 
 ```http
-GET /api/student/history/:id
+GET /api/student/history?id={record_id}
 ```
 
 **Authentication:** Student Bearer Token.
+
+Query parameter `id` berisi native row ID record yang diminta.
 
 **Success response — 200**
 
@@ -367,10 +374,12 @@ Menghapus satu record milik mahasiswa.
 **Endpoint**
 
 ```http
-DELETE /api/student/history/:id
+DELETE /api/student/history?id={record_id}
 ```
 
 **Authentication:** Student Bearer Token.
+
+Query parameter `id` berisi native row ID record yang akan dihapus.
 
 **Success response — 200**
 
@@ -548,6 +557,9 @@ GET /api/lecturer/history
 | `session_id` | String | No | Filter sesi mahasiswa |
 | `limit` | Integer | No | Jumlah record, default 10 |
 | `cursor` | String | No | Cursor halaman berikutnya |
+| `id` | Native row ID | No | Jika ada, mengambil detail satu record |
+
+Tanpa parameter `id`, endpoint mengembalikan halaman riwayat. Dengan `id`, endpoint mengembalikan detail satu record.
 
 **Success response — 200**
 
@@ -558,10 +570,12 @@ Menggunakan struktur pagination yang sama dengan Student History, tetapi data da
 **Endpoint**
 
 ```http
-GET /api/lecturer/history/:id
+GET /api/lecturer/history?id={record_id}
 ```
 
 **Authentication:** Lecturer Bearer Token.
+
+Query parameter `id` berisi native row ID record yang diminta.
 
 **Success response — 200**
 
@@ -584,10 +598,12 @@ Jangan mengembalikan token sesi atau hash token kepada frontend.
 **Endpoint**
 
 ```http
-DELETE /api/lecturer/history/:id
+DELETE /api/lecturer/history?id={record_id}
 ```
 
 **Authentication:** Lecturer Bearer Token.
+
+Query parameter `id` berisi native row ID record yang akan dihapus.
 
 **Success response — 200**
 

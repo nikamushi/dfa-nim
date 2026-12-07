@@ -42,8 +42,8 @@ WF-02 tidak menjalankan algoritma DFA secara langsung. Seluruh hasil validasi be
 | POST | `/api/lecturer/logout` | Lecturer Token | Logout dosen |
 | GET | `/api/lecturer/dashboard` | Lecturer Token | Dashboard keseluruhan |
 | GET | `/api/lecturer/history` | Lecturer Token | Seluruh riwayat |
-| GET | `/api/lecturer/history/:id` | Lecturer Token | Detail validasi |
-| DELETE | `/api/lecturer/history/:id` | Lecturer Token | Hapus satu riwayat |
+| GET | `/api/lecturer/history?id={record_id}` | Lecturer Token | Detail validasi |
+| DELETE | `/api/lecturer/history?id={record_id}` | Lecturer Token | Hapus satu riwayat |
 | DELETE | `/api/lecturer/history` | Lecturer Token | Hapus seluruh riwayat |
 | GET | `/api/lecturer/monitoring` | Lecturer Token | Monitoring workflow |
 | GET | `/api/lecturer/settings` | Lecturer Token | Informasi pengaturan |
@@ -310,12 +310,13 @@ Query parameter:
 | Parameter | Tipe | Keterangan |
 |---|---|---|
 | `nim` | String | Pencarian NIM |
-| `status` | String | ACCEPTED atau REJECTED |
-| `start_date` | Date | Awal rentang tanggal |
-| `end_date` | Date | Akhir rentang tanggal |
+| `status` | String | `Accepted` atau `Rejected` |
+| `date_from` | ISO 8601 | Awal rentang tanggal |
+| `date_to` | ISO 8601 | Akhir rentang tanggal |
 | `session_id` | String | Filter sesi mahasiswa |
 | `cursor` | String | Penanda halaman berikutnya |
 | `limit` | Number | Maksimal 10 data |
+| `id` | Native row ID | Jika ada, mengambil detail satu record |
 
 Urutan proses:
 
@@ -352,9 +353,11 @@ Ketentuan:
 - Gunakan cursor pagination yang sudah diverifikasi.
 - Jangan mengasumsikan dukungan offset pagination pada Data Tables.
 
-### 6.5 GET `/api/lecturer/history/:id`
+### 6.5 GET `/api/lecturer/history?id={record_id}`
 
 **Tujuan:** Menampilkan detail satu record validasi.
+
+Query parameter: `id` (native row ID, wajib untuk detail). Jika `id` tidak ada, endpoint mengembalikan daftar riwayat.
 
 Urutan proses:
 
@@ -398,9 +401,11 @@ Contoh response:
 
 Jangan menampilkan token, password, atau data autentikasi internal.
 
-### 6.6 DELETE `/api/lecturer/history/:id`
+### 6.6 DELETE `/api/lecturer/history?id={record_id}`
 
 **Tujuan:** Menghapus satu record validasi.
+
+Query parameter: `id` (native row ID record yang akan dihapus).
 
 Urutan proses:
 

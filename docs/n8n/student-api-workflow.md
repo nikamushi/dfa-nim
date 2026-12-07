@@ -46,8 +46,8 @@ WF-01 menjadi penghubung antara frontend mahasiswa dan layanan backend.
 | GET | `/api/student/dashboard` | Student Token | Mengambil statistik dashboard |
 | POST | `/api/validation` | Student Token | Memvalidasi NIM |
 | GET | `/api/student/history` | Student Token | Mengambil riwayat |
-| GET | `/api/student/history/:id` | Student Token | Mengambil detail riwayat |
-| DELETE | `/api/student/history/:id` | Student Token | Menghapus satu riwayat |
+| GET | `/api/student/history?id={record_id}` | Student Token | Mengambil detail riwayat |
+| DELETE | `/api/student/history?id={record_id}` | Student Token | Menghapus satu riwayat |
 | DELETE | `/api/student/history` | Student Token | Menghapus beberapa riwayat terpilih |
 
 Seluruh endpoint menggunakan JSON, kecuali tidak ada request body yang diperlukan.
@@ -364,7 +364,7 @@ Nilai runtime dan trace di atas merupakan contoh struktur, bukan hasil pengukura
 
 WF-01 ID `PoH2bODjVSsIycyy` telah memublikasikan `POST /api/validation`. Uji HTTP (2026-12-07) membuktikan: Accepted `1234567890123` → `q13`; Rejected input 12 digit → `q12`; leading zero dipertahankan; karakter non-digit → `qE`; retry identik mengembalikan row yang sama; request ID sama dengan NIM berbeda → 409 `REQUEST_CONFLICT`; counter 30 → 429 dengan `Retry-After`; token hilang/invalid/expired → 401. NIM atau request ID tidak valid → 400. Fixtures dibersihkan setelah tes.
 
-Batas cakupan WF-01: dashboard, history/detail/delete, dan pemeriksaan ownership record belum dibuat.
+Batas cakupan WF-01: endpoint dashboard belum dibuat. History list/detail/delete sudah tersedia dan memakai `id` query pada route statis; ownership checks diuji untuk sesi sendiri, sesi lain, row tidak ada, dan batch campuran.
 
 ### 6.4 GET `/api/student/history`
 
@@ -384,6 +384,7 @@ Query parameter:
 | `date_to` | ISO 8601 | Akhir rentang tanggal |
 | `cursor` | String | Penanda halaman berikutnya |
 | `limit` | Number | Jumlah data, maksimal 10 |
+| `id` | Native row ID | Jika ada, pilih detail satu record pada route statis yang sama |
 
 Urutan proses:
 
@@ -391,8 +392,8 @@ Urutan proses:
 2. Ambil Session ID internal.
 3. Baca data `validation_history` berdasarkan Session ID.
 4. Terapkan filter yang diberikan.
-5. Terapkan pengurutan terbaru.
-6. Terapkan cursor pagination.
+5. Urutkan native row `id` ascending.
+6. Terapkan cursor pagination (`id > last_id`) sesuai strategi keyset final.
 7. Susun response.
 8. Kirim response kepada frontend.
 
@@ -421,13 +422,15 @@ Ketentuan:
 - Gunakan strategi cursor yang telah diverifikasi melalui technical spike.
 - Jangan mengasumsikan Data Tables mendukung offset pagination seperti database SQL.
 
-### 6.5 GET `/api/student/history/:id`
+### 6.5 GET `/api/student/history?id={record_id}`
 
 **Tujuan:** Mengambil detail satu hasil validasi.
 
 Header:
 
 `Authorization: Bearer <student_token>`
+
+Query parameter: `id` (native row ID, wajib untuk detail). Jika `id` tidak ada, endpoint mengembalikan daftar riwayat.
 
 Urutan proses:
 
@@ -459,25 +462,30 @@ Contoh response:
   "data": {
     "record_id": "native-row-id",
     "nim": "2411102441317",
-    "status": "ACCEPTED",
+    "status": "Accepted",
     "final_state": "q13",
-    "reason": null,
     "characters_read": 13,
+    "rejection_reason": null,
     "trace": [],
     "dfa_runtime_ms": 0,
     "workflow_duration_ms": 0,
-    "timestamp": "2026-11-30T08:00:00.000Z"
-  }
+    "validated_at": "2026-11-30T08:00:00.000Z"
+  },
+  "error": null
 }
 ```
 
-### 6.6 DELETE `/api/student/history/:id`
+Uji HTTP (2026-12-07): detail milik sesi sendiri menghasilkan 200; ID milik sesi lain atau tidak ditemukan menghasilkan 404 `RECORD_NOT_FOUND`; ID malformed menghasilkan 400. Route menggunakan `GET /api/student/history?id={record_id}` pada webhook statis.
+
+### 6.6 DELETE `/api/student/history?id={record_id}`
 
 **Tujuan:** Menghapus satu record riwayat milik mahasiswa.
 
 Header:
 
 `Authorization: Bearer <student_token>`
+
+Query parameter: `id` (native row ID record yang akan dihapus).
 
 Urutan proses:
 
@@ -495,9 +503,9 @@ Contoh response:
 {
   "success": true,
   "data": {
-    "deleted_count": 1
+    "deleted": true
   },
-  "message": "Riwayat berhasil dihapus."
+  "error": null
 }
 ```
 
@@ -507,6 +515,8 @@ Ketentuan:
 - Penghapusan bersifat hard delete.
 - Penghapusan record tidak boleh mengubah data sesi.
 - Statistik dashboard akan mengikuti data terbaru setelah penghapusan.
+
+Uji HTTP (2026-12-07): delete satu row milik sesi sendiri → 200; row asing → 404 `RECORD_NOT_FOUND`.
 
 ### 6.7 DELETE `/api/student/history`
 
@@ -546,7 +556,7 @@ Contoh response:
   "data": {
     "deleted_count": 2
   },
-  "message": "Riwayat terpilih berhasil dihapus."
+  "error": null
 }
 ```
 
@@ -557,6 +567,8 @@ Ketentuan:
 - Jika ada ID yang tidak ditemukan atau bukan milik sesi tersebut, jangan menghapus record milik sesi lain.
 - Kebijakan operasi parsial atau seluruhnya gagal harus ditetapkan dan diuji sebelum implementasi final.
 - Untuk demonstrator ini, rekomendasinya adalah memvalidasi seluruh kepemilikan terlebih dahulu, kemudian melakukan penghapusan. Namun, karena Data Tables tidak menjamin transaksi, kegagalan di tengah proses tetap harus ditangani.
+
+Uji HTTP (2026-12-07): batch berisi satu row sendiri dan satu row asing menghasilkan 404 tanpa menghapus row sendiri; batch berisi row sendiri saja menghasilkan 200 `deleted_count: 1`.
 
 ## 7. Integrasi dengan WF-03
 

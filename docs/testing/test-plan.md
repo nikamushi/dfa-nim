@@ -248,10 +248,10 @@ Pengujian hash password harus dilakukan setelah ketersediaan `scrypt` di n8n Clo
 | API-S07 | POST `/api/validation` | Token tidak valid | HTTP 401 |
 | API-S08 | GET `/api/student/dashboard` | Token valid | Statistik sesi sendiri |
 | API-S09 | GET `/api/student/history` | Token valid | Riwayat sesi sendiri |
-| API-S10 | GET `/api/student/history/:id` | Record milik sesi sendiri | Detail ditampilkan |
-| API-S11 | GET `/api/student/history/:id` | Record milik sesi lain | Akses ditolak |
-| API-S12 | DELETE `/api/student/history/:id` | Menghapus record sendiri | Record dihapus |
-| API-S13 | DELETE `/api/student/history/:id` | Menghapus record sesi lain | Akses ditolak |
+| API-S10 | GET `/api/student/history?id={record_id}` | Record milik sesi sendiri | Detail ditampilkan |
+| API-S11 | GET `/api/student/history?id={record_id}` | Record milik sesi lain | Akses ditolak |
+| API-S12 | DELETE `/api/student/history?id={record_id}` | Menghapus record sendiri | Record dihapus |
+| API-S13 | DELETE `/api/student/history?id={record_id}` | Menghapus record sesi lain | Akses ditolak |
 | API-S14 | DELETE `/api/student/history` | Menghapus beberapa record sendiri | Record terpilih dihapus |
 
 ### 8.2 Lecturer API
@@ -263,8 +263,8 @@ Pengujian hash password harus dilakukan setelah ketersediaan `scrypt` di n8n Clo
 | API-L03 | POST `/api/lecturer/logout` | Token valid | Logout berhasil |
 | API-L04 | GET `/api/lecturer/dashboard` | Token valid | Statistik seluruh data |
 | API-L05 | GET `/api/lecturer/history` | Token valid | Seluruh riwayat tersedia |
-| API-L06 | GET `/api/lecturer/history/:id` | Record tersedia | Detail ditampilkan |
-| API-L07 | DELETE `/api/lecturer/history/:id` | Menghapus satu record | Record dihapus |
+| API-L06 | GET `/api/lecturer/history?id={record_id}` | Record tersedia | Detail ditampilkan |
+| API-L07 | DELETE `/api/lecturer/history?id={record_id}` | Menghapus satu record | Record dihapus |
 | API-L08 | DELETE `/api/lecturer/history` | Konfirmasi eksplisit | Seluruh riwayat dihapus |
 | API-L09 | GET `/api/lecturer/monitoring` | Token valid | Monitoring ditampilkan |
 | API-L10 | GET `/api/lecturer/settings` | Token valid | Informasi pengaturan ditampilkan |

@@ -5,7 +5,7 @@
 |---|---|
 | Proyek | DFA-NIM |
 | Versi | 1.0 |
-| Status | Phase 2 complete; Phase 3 in progress (3.1 done; WF-01/WF-04 published; 3.2–3.3 partial; 3.4 implemented) |
+| Status | Phase 2 complete; Phase 3 in progress (3.1–3.2 done; 3.3 partial; 3.4 done; student 3.5 done) |
 | Referensi | `docs/prd.md` |
 
 ## 1. Tujuan
@@ -373,9 +373,9 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 - [x] Mengatur masa berlaku 30 hari.
 - [x] Memvalidasi session melalui guard WF-04.
 - [x] Menangani session kedaluwarsa pada guard WF-04. — diuji melalui endpoint validation publik
-- [ ] Membatasi akses berdasarkan session ownership. — menunggu integrasi WF-01
+- [x] Membatasi akses berdasarkan session ownership. — diuji pada detail, hapus satu, dan hapus terpilih
 
-**Bukti uji (2026-12-07):** WF-01 `PoH2bODjVSsIycyy` dan WF-04 `Vv7k04GKQqTG7Cs2` dipublikasikan. HTTP `POST /api/session/init` → 200; token 64 karakter hex (256 bit), expiry 30 hari, `anonymous_sessions` menyimpan `token_hash` tanpa token mentah. HTTP validation dengan sesi yang dimundurkan expiry-nya → 401 `SESSION_EXPIRED`; tidak ada validation row dibuat. Semua row sintetis dibersihkan; tabel sesi kembali 0 row.
+**Bukti uji (2026-12-07):** WF-01 `PoH2bODjVSsIycyy` dan WF-04 `Vv7k04GKQqTG7Cs2` dipublikasikan. HTTP `POST /api/session/init` → 200; token 64 karakter hex (256 bit), expiry 30 hari, `anonymous_sessions` menyimpan `token_hash` tanpa token mentah. HTTP validation dengan sesi yang dimundurkan expiry-nya → 401 `SESSION_EXPIRED`; tidak ada validation row dibuat. Untuk ownership, detail milik sesi sendiri → 200, detail milik sesi lain → 404; hapus milik sendiri → 200, hapus milik sesi lain → 404, batch campuran → 404 tanpa menghapus row milik sendiri. Semua row sintetis dibersihkan; tabel sesi kembali 0 row.
 
 ### 3.3 Lecturer Authentication
 
@@ -393,7 +393,7 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 
 **Bukti uji WF-04 (2026-12-07):** crypto probe execution `47`; bad password `68`; successful login `69`; single-session invalidation `56–57`; password change and token invalidation `70–73`; logout and token invalidation `74–75`. Setelah mitigasi enumerasi waktu, eksekusi `78` (username tidak ada) dan `79` (password salah) sama-sama menghasilkan `INVALID_CREDENTIALS`; waktu node scrypt 61 ms dan 66 ms. Login benar pasca-perubahan berhasil pada `80`. Akun dosen sintetis telah dihapus. WF-04 menonaktifkan penyimpanan payload eksekusi sukses/gagal/manual/progres agar rahasia tidak tertinggal di execution history.
 
-**Batas subfase:** 3.2 belum selesai sampai endpoint detail/riwayat/penghapusan WF-01 menerapkan ownership checks. 3.3 belum selesai sampai bootstrap akun awal dilakukan aman; endpoint HTTP dan otorisasi masih menunggu WF-02.
+**Status subfase:** 3.2 selesai. 3.3 belum selesai sampai bootstrap akun awal dilakukan aman; endpoint HTTP dan otorisasi masih menunggu WF-02.
 
 Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 
@@ -431,17 +431,20 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 
 ### 3.5 History API
 
-- [ ] Membuat API riwayat mahasiswa.
+- [x] Membuat API riwayat mahasiswa (list, detail, hapus satu, hapus terpilih).
 - [ ] Membuat API riwayat dosen.
-- [ ] Membuat pencarian NIM.
-- [ ] Membuat filter status.
-- [ ] Membuat filter tanggal.
-- [ ] Membuat filter session untuk dosen.
-- [ ] Membuat cursor pagination.
-- [ ] Membuat penghapusan satu record.
-- [ ] Membuat penghapusan banyak record.
-- [ ] Membuat penghapusan seluruh record oleh dosen.
-- [ ] Memastikan otorisasi penghapusan.
+- [x] Mencari NIM dan memfilter status/tanggal pada Student API.
+- [ ] Mencari/filter status/tanggal/session pada Lecturer API.
+- [x] Membuat cursor pagination keyset `id ASC` pada Student API.
+- [ ] Membuat cursor pagination pada Lecturer API.
+- [x] Menghapus satu record milik mahasiswa dengan ownership check.
+- [x] Menghapus banyak record milik mahasiswa setelah semua ownership tervalidasi.
+- [ ] Membuat penghapusan seluruh riwayat oleh dosen.
+- [ ] Memastikan otorisasi penghapusan pada Lecturer API.
+
+**Bukti uji Student History (2026-12-07):** HTTP list empty → 200; limit 2 mengembalikan 2 row + cursor; halaman kedua mengembalikan 1 row; filter status, NIM, dan rentang tanggal bekerja. Detail sendiri → 200; detail sesi lain/tidak ditemukan → 404; ID malformed → 400. Delete sendiri → 200; delete sesi lain → 404; batch campuran → 404 tanpa penghapusan parsial. Semua fixture dibersihkan. WF-01 `PoH2bODjVSsIycyy` dipublikasikan; path single-record menggunakan `?id=` agar tidak terkena prefix webhook dinamis n8n.
+
+Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 
 ### 3.6 Dashboard API
 

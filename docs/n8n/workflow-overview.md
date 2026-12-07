@@ -79,8 +79,8 @@ Menangani seluruh request mahasiswa.
 | Dashboard | GET | `/api/student/dashboard` |
 | Validate NIM | POST | `/api/validation` |
 | History | GET | `/api/student/history` |
-| History Detail | GET | `/api/student/history/:id` |
-| Delete One | DELETE | `/api/student/history/:id` |
+| History Detail | GET | `/api/student/history?id={record_id}` |
+| Delete One | DELETE | `/api/student/history?id={record_id}` |
 | Delete Selected | DELETE | `/api/student/history` |
 
 ### Processing Flow
@@ -122,7 +122,7 @@ flowchart TD
 
 ### Current implementation status (2026-12-07)
 
-WF-01 (`PoH2bODjVSsIycyy`) telah dipublikasikan dengan `POST /api/session/init` dan `POST /api/validation`. Validasi memanggil WF-04 untuk session guard/rate limit dan WF-03 untuk DFA, lalu menyimpan hasil pada `validation_history`. Dashboard, history/detail/delete, dan pemeriksaan ownership record belum dibuat.
+WF-01 (`PoH2bODjVSsIycyy`) telah dipublikasikan dengan `POST /api/session/init`, `POST /api/validation`, GET list/detail history, dan DELETE satu/terpilih. Validasi memanggil WF-04 untuk session guard/rate limit dan WF-03 untuk DFA; history memakai route statis `?id=` untuk detail/hapus satu dan memverifikasi ownership. Dashboard belum dibuat; WF-02 masih menunggu endpoint Lecturer API.
 
 ## 5. WF-02 — Lecturer API
 
@@ -138,8 +138,8 @@ Menangani autentikasi dan operasi administratif dosen.
 | Logout | POST | `/api/lecturer/logout` |
 | Dashboard | GET | `/api/lecturer/dashboard` |
 | History | GET | `/api/lecturer/history` |
-| History Detail | GET | `/api/lecturer/history/:id` |
-| Delete One | DELETE | `/api/lecturer/history/:id` |
+| History Detail | GET | `/api/lecturer/history?id={record_id}` |
+| Delete One | DELETE | `/api/lecturer/history?id={record_id}` |
 | Delete All | DELETE | `/api/lecturer/history` |
 | Monitoring | GET | `/api/lecturer/monitoring` |
 | Settings | GET | `/api/lecturer/settings` |

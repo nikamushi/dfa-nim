@@ -153,7 +153,7 @@ sequenceDiagram
     participant DB as n8n Data Tables
 
     L->>UI: Memilih detail validasi
-    UI->>VP: GET /api/lecturer/history/:id
+    UI->>VP: GET /api/lecturer/history?id={record_id}
     VP->>API: Forward request + lecturer token
     API->>LG: Verifikasi token
     LG->>DB: Memeriksa active token hash dan expiry

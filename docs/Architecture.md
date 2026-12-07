@@ -399,13 +399,13 @@ Endpoint berikut merupakan rancangan konseptual. Path final harus disesuaikan de
 | POST | `/api/session/init` | Membuat sesi anonim |
 | POST | `/api/validation` | Memvalidasi NIM |
 | GET | `/api/student/history` | Melihat riwayat sendiri |
-| DELETE | `/api/student/history/:id` | Menghapus riwayat sendiri |
+| DELETE | `/api/student/history?id={record_id}` | Menghapus riwayat sendiri |
 | POST | `/api/lecturer/login` | Login dosen |
 | POST | `/api/lecturer/logout` | Logout dosen |
 | GET | `/api/lecturer/dashboard` | Statistik dosen |
 | GET | `/api/lecturer/history` | Melihat seluruh riwayat |
-| GET | `/api/lecturer/history/:id` | Detail validasi |
-| DELETE | `/api/lecturer/history/:id` | Menghapus satu record |
+| GET | `/api/lecturer/history?id={record_id}` | Detail validasi |
+| DELETE | `/api/lecturer/history?id={record_id}` | Menghapus satu record |
 | DELETE | `/api/lecturer/history` | Menghapus seluruh riwayat |
 | GET | `/api/lecturer/monitoring` | Monitoring workflow |
 | GET | `/api/lecturer/settings` | Informasi pengaturan |
