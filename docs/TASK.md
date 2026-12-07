@@ -5,7 +5,7 @@
 |---|---|
 | Proyek | DFA-NIM |
 | Versi | 1.0 |
-| Status | Phase 1 complete; Phase 2 not started |
+| Status | Phase 2 complete; Phase 3 not started |
 | Referensi | `docs/prd.md` |
 
 ## 1. Tujuan
@@ -308,17 +308,27 @@ Seluruh task pada dokumen awal ini dimulai dengan status `TODO`.
 
 ### 2.3 DFA Testing
 
-- [ ] Menguji input valid 13 digit.
-- [ ] Menguji input kurang dari 13 digit.
-- [ ] Menguji input lebih dari 13 digit.
-- [ ] Menguji input dengan huruf.
-- [ ] Menguji input dengan simbol.
-- [ ] Menguji input dengan spasi.
-- [ ] Menguji input kosong.
-- [ ] Menguji leading zero.
-- [ ] Menguji dead state.
-- [ ] Menguji karakter Unicode non-digit.
-- [ ] Memastikan trace sesuai urutan input.
+- [x] Menguji input valid 13 digit. — `2411102441317`, `2511102441110`, `2611102441111` → Accepted, `q13`, 13 langkah
+- [x] Menguji input kurang dari 13 digit. — `241110244131` → Rejected, `q12`, `INSUFFICIENT_LENGTH`, 12 langkah
+- [x] Menguji input lebih dari 13 digit. — `24111024413177` → Rejected, `qE`, `EXCESS_LENGTH`, 14 langkah, karakter ke-14 tercatat
+- [x] Menguji input dengan huruf. — `24111024A1317` → Rejected, `qE`, `NON_DIGIT_CHARACTER`, berhenti di posisi 9
+- [x] Menguji input dengan simbol. — `24111024-1317` → Rejected, `qE`, `NON_DIGIT_CHARACTER`, berhenti di posisi 9
+- [x] Menguji input dengan spasi. — `1234567890123 ` → `qE`, `EXCESS_LENGTH`; ` 123456789012` → `qE`, `NON_DIGIT_CHARACTER`; spasi tidak di-trim
+- [x] Menguji input kosong. — `""` → Rejected, `q0`, `INSUFFICIENT_LENGTH`, trace kosong
+- [x] Menguji leading zero. — `0011102441317` → Accepted, `q13`
+- [x] Menguji dead state. — seluruh kasus gagal berakhir di `qE` tanpa self-loop tercatat; satu-satunya state akhir gagal selain `qE` adalah `q0`/`q12` karena input habis
+- [x] Menguji karakter Unicode non-digit. — `24111024413𝟙7` → `NON_DIGIT_CHARACTER` di posisi 12; karakter astral dihitung satu
+- [x] Memastikan trace sesuai urutan input. — posisi berurutan 1..n dan `from_state` tiap langkah sama dengan `to_state` langkah sebelumnya (dicek untuk 12 kasus)
+
+**Bukti eksekusi (2026-12-07):**
+
+| Uji | Eksekusi | Hasil |
+|---|---|---|
+| 12 kasus DFA (satu eksekusi, pin data trigger) | `40` pada WF-03 | 12 hasil sesuai tabel di atas; `traceOrderOk = true` |
+| Pemanggilan sub-workflow end-to-end | `44` pada workflow uji `hfDvF04Swa3oj23n` (diarsipkan) | `Call DFA Engine` sukses, hasil sama dengan pemanggilan langsung |
+| Runtime | `dfa_runtime_ms` = 0 pada seluruh kasus | `Date.now()` beresolusi 1 ms; nilai 0 berarti di bawah 1 ms, bukan nol absolut |
+
+Catatan yang muncul saat integrasi: validator per node menolak node Execute Sub-workflow 1.4 walau konfigurasi benar; `validate_workflow` pada graf penuh menerimanya. Pemanggilan dengan ekspresi `={{ 'id' }}` gagal saat runtime (`No information about the workflow to execute found`); resource locator `{ __rl: true, mode: 'id', value }` berhasil. Detail di `docs/n8n/dfa-engine.md` §16.
 
 **Deliverable:**
 - DFA Engine pada n8n.
