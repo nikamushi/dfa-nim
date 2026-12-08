@@ -572,7 +572,7 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 - Smoke API lewat Vite proxy (semua 200): `/api/session/init`; `/api/validation` Accepted dan Rejected; dashboard/history/detail mahasiswa; hapus satuan dan massal mahasiswa; login, dashboard, history, detail, monitoring, settings, logout dosen; setelah logout endpoint dosen mengembalikan 401.
 - Verifikasi visual desktop 1440px: landing, dashboard, validator (hasil Accepted, langkah manual, hasil Rejected dengan dead state), detail record, riwayat, panduan, login dosen, dashboard dosen, riwayat dosen, workflow, pengaturan, dan halaman logout.
 - Verifikasi visual mobile 390px (viewport emulation): landing, dashboard berisi data, drawer navigasi, dan validator; `document.body.scrollWidth === 390` tanpa overflow horizontal.
-- Record uji dihapus setelah verifikasi; `validation_history`, `anonymous_sessions`, dan `workflow_monitoring` kembali 0 baris, `lecturer_accounts` tetap 1 baris (`dosen`).
+- Record validasi uji dihapus setelah verifikasi: `validation_history` 0 baris, `lecturer_accounts` tetap 1 baris (`dosen`). `anonymous_sessions` (9 baris) dan `workflow_monitoring` (77 baris, `record_source=real`) dibiarkan sebagai jejak sesi dan eksekusi nyata selama pengujian, bukan fixture.
 - Graphify: `graphify update .` berhasil memperbarui `graphify-out/` → 625 node, 1336 edge, 67 community (komunitas berubah, 9 label lama diganti nama berdasarkan hub). Peringatan yang muncul: 9 file tanpa ekstensi didukung dilewati dan 2 node fail-closed dipertahankan karena aturan ignore berubah; keduanya tidak menghalangi update. Verifikasi ulang menghasilkan `No code-graph topology changes detected` dengan exit code 0.
 
 **Deliverable:**
