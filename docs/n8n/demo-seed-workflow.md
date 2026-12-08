@@ -2,7 +2,7 @@
 
 **Lokasi:** `docs/n8n/demo-seed-workflow.md`  
 **Workflow:** WF-06 — Demo Seed  
-**Status:** Spesifikasi teknis
+**Status:** Diimplementasikan (manual trigger)
 
 ---
 
@@ -295,3 +295,28 @@ Pengujian performa harus menggunakan prosedur pengukuran tersendiri tanpa mencam
 ---
 
 **Catatan implementasi:** Sebelum WF-06 dibuat, selaraskan penambahan `record_source` pada `workflow_monitoring` di dokumen schema dan ERD. Verifikasi juga operasi filter dan delete Data Tables di n8n Cloud yang digunakan.
+
+## 16. Status Implementasi (2026-12-08)
+
+WF-06 dibuat sebagai `DFA-NIM | WF-06 | Demo Seed` (ID `cOa6oRhwnoSm4Ofw`). Workflow hanya memiliki Manual Trigger, tidak punya webhook, dan dijalankan pengelola dari n8n. Error Workflow WF-05 dipasang pada WF-06.
+
+Alur node: `Start Demo Seed` → `Seed Configuration` → `Validate Seed Configuration` → (`Stop Missing Session Configuration` | `Find Demo Session` → `Check Demo Session` → (`Stop Missing Demo Session` | `Delete Previous Seed Validation` → `Delete Previous Seed Monitoring`)) → `Prepare Seed Inputs` → `Call WF-03 For Each Seed Input` → `Build Seed Validation Records` → `Insert Seed Validation Records` → `Build Seed Monitoring Records` → `Insert Seed Monitoring Records` → `Build Seed Summary` → `Show Seed Summary`.
+
+Konfigurasi: isi `SESSION_ID` pada node `Seed Configuration` dengan native row ID sesi demo yang dibuat lewat `POST /api/session/init`. Setelah pengujian nilai dikembalikan ke string kosong.
+
+Hasil uji:
+
+| Uji | Hasil |
+|---|---|
+| SEED-01 seed pertama | 16 record validasi (11 Accepted, 5 Rejected) + 7 monitoring `demo_seed` |
+| SEED-02 seed kedua | Tetap 16 record; `request_id` unik; tidak ada duplikasi |
+| SEED-03 data asli | Record `record_source=user` tetap ada |
+| SEED-04 session ID kosong | Workflow berhenti dengan pesan konfigurasi |
+| SEED-05 session ID tidak ada | Workflow berhenti dengan pesan sesi tidak ditemukan |
+| SEED-06/07 NIM valid dan tidak valid | Status sesuai WF-03 |
+| SEED-08 trace | 13 langkah berakhir `q13` untuk NIM valid |
+| SEED-09 waktu | Seluruh timestamp dalam 30 hari terakhir |
+| SEED-10 hapus dan buat ulang | Hanya baris `demo_seed` yang berubah |
+| SEED-12 monitoring | Baris demo memakai `record_source=demo_seed` dan `execution_id` sintetis |
+
+Keterbatasan: WF-06 bukan transaksi atomik; jika gagal di tengah, jalankan ulang untuk membangun kumpulan seed. WF-06 juga tidak diaktifkan sebagai workflow produksi karena hanya Manual Trigger; eksekusi dilakukan melalui tombol test n8n.

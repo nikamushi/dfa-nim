@@ -5,7 +5,7 @@
 |---|---|
 | Proyek | DFA-NIM |
 | Versi | 1.0 |
-| Status | Phase 2 complete; Phase 3 in progress (3.1–3.2, 3.4–3.6 done; 3.7 failure monitoring done; 3.3 bootstrap, 3.7 success logging, 3.8 pending) |
+| Status | Phase 2 complete; Phase 3 implemented (3.1–3.2, 3.4–3.6, 3.7 failure monitoring, 3.8 seed done; remaining: 3.3 lecturer bootstrap, 3.7 SUCCESS logging, 3.8 manual CSV export test) |
 | Referensi | `docs/prd.md` |
 
 ## 1. Tujuan
@@ -479,12 +479,16 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 
 ### 3.8 Seed Data and Backup
 
-- [ ] Membuat workflow seed data.
-- [ ] Menambahkan penanda `demo_seed`.
-- [ ] Memastikan seed dapat dijalankan ulang.
-- [ ] Memastikan seed tidak menghapus data asli.
-- [ ] Menguji ekspor Data Tables.
-- [ ] Mendokumentasikan prosedur backup.
+- [x] Membuat workflow seed data.
+- [x] Menambahkan penanda `demo_seed`.
+- [x] Memastikan seed dapat dijalankan ulang.
+- [x] Memastikan seed tidak menghapus data asli.
+- [ ] Menguji ekspor Data Tables melalui UI n8n Cloud (langkah manual pengelola).
+- [x] Mendokumentasikan prosedur backup.
+
+**Bukti uji WF-06 (2026-12-08):** WF-06 `cOa6oRhwnoSm4Ofw` (manual trigger, tanpa endpoint publik) dijalankan dengan sesi demo nyata. Konfigurasi kosong dan session ID tidak ada menghentikan workflow dengan pesan jelas. Seed pertama menghasilkan 16 record `validation_history` (11 Accepted, 5 Rejected) dengan trace dari WF-03 (13 langkah berakhir `q13`) dan 7 record `workflow_monitoring` `demo_seed` (6 SUCCESS, 1 ERROR sintetis). Menjalankan ulang tetap 16 record seed dan `request_id` unik; satu record asli (`record_source=user`) tetap utuh. Dashboard mahasiswa/dosen menampilkan 17 record, acceptance rate 70.59%, dan aktivitas 30 hari; endpoint monitoring menampilkan data demo. Semua fixture (seed, record asli uji, sesi, akun) dihapus dan empat tabel kembali 0 baris. `Seed Configuration` dikembalikan ke session ID kosong. Prosedur backup/restore ada di `docs/n8n/data-tables.md` §15 dan `docs/Architecture.md` §14; uji ekspor CSV melalui UI tetap manual.
+
+Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 
 **Deliverable:**
 - Workflow backend.

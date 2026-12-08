@@ -301,6 +301,10 @@ Menjalankan WF-06 berulang kali tidak boleh menambah salinan seed yang sama.
 
 Penghapusan seed hanya boleh menggunakan penanda `record_source`.
 
+### Current implementation status (2026-12-08)
+
+WF-06 (`cOa6oRhwnoSm4Ofw`) tersedia dengan Manual Trigger dan tanpa endpoint publik. Workflow memvalidasi sesi demo, menghapus hanya baris `demo_seed`, memanggil WF-03 untuk setiap NIM sintetis, lalu menulis 16 record validasi dan 7 record monitoring demo. Uji seed ganda, data asli yang dipertahankan, dan pembersihan tabel sudah lulus. WF-06 dijalankan manual dari n8n; bukan workflow aktif produksi.
+
 ## 10. Data Tables Integration
 
 Empat tabel utama:
