@@ -122,7 +122,7 @@ flowchart TD
 
 ### Current implementation status (2026-12-07)
 
-WF-01 (`PoH2bODjVSsIycyy`) telah dipublikasikan dengan `POST /api/session/init`, `POST /api/validation`, GET list/detail history, dan DELETE satu/terpilih. Validasi memanggil WF-04 untuk session guard/rate limit dan WF-03 untuk DFA; history memakai route statis `?id=` untuk detail/hapus satu dan memverifikasi ownership. Dashboard belum dibuat; WF-02 masih menunggu endpoint Lecturer API.
+WF-01 (`PoH2bODjVSsIycyy`) telah dipublikasikan dengan session-init, validation, history list/detail/delete, dan student dashboard. Validasi memanggil WF-04 untuk session guard/rate limit dan WF-03 untuk DFA; history memakai route statis `?id=` untuk detail/hapus satu dan memverifikasi ownership. Lecturer API, lecturer dashboard, monitoring, dan demo seed masih menunggu.
 
 ## 5. WF-02 — Lecturer API
 
@@ -155,6 +155,10 @@ Menangani autentikasi dan operasi administratif dosen.
 - Dosen dapat menghapus satu atau seluruh riwayat.
 - Dashboard menghitung statistik dari data yang tersimpan.
 - Perubahan password menginvalidasi sesi aktif.
+
+### Current implementation status (2026-12-07)
+
+WF-02 (`gtfrPHjp72iNKNxO`) telah dipublikasikan dengan login, logout, settings/profile, ganti password, dan dashboard. Login serta perubahan password sudah diuji dengan akun sintetis yang dibersihkan sesudahnya. History/monitoring dan provisioning akun awal dosen belum selesai.
 
 ## 6. WF-03 — DFA Engine
 

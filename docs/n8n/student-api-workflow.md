@@ -220,6 +220,10 @@ Ketentuan:
 - Jika belum ada riwayat, seluruh nilai statistik bernilai nol.
 - Gunakan batas jumlah data untuk aktivitas terbaru.
 
+#### Status implementasi dashboard
+
+WF-01 (`PoH2bODjVSsIycyy`) telah memublikasikan dashboard. Uji HTTP (2026-12-07): session kosong menghasilkan 0/0/0; setelah 2 Accepted + 1 Rejected hasilnya total 3, accepted 2, rejected 1; setelah penghapusan, total mengikuti 1 lalu 0. Recent activity berisi record terbaru. Semua fixture dibersihkan.
+
 ### 6.3 POST `/api/validation`
 
 **Tujuan:** Memproses validasi NIM menggunakan DFA.
@@ -364,7 +368,7 @@ Nilai runtime dan trace di atas merupakan contoh struktur, bukan hasil pengukura
 
 WF-01 ID `PoH2bODjVSsIycyy` telah memublikasikan `POST /api/validation`. Uji HTTP (2026-12-07) membuktikan: Accepted `1234567890123` → `q13`; Rejected input 12 digit → `q12`; leading zero dipertahankan; karakter non-digit → `qE`; retry identik mengembalikan row yang sama; request ID sama dengan NIM berbeda → 409 `REQUEST_CONFLICT`; counter 30 → 429 dengan `Retry-After`; token hilang/invalid/expired → 401. NIM atau request ID tidak valid → 400. Fixtures dibersihkan setelah tes.
 
-Batas cakupan WF-01: endpoint dashboard belum dibuat. History list/detail/delete sudah tersedia dan memakai `id` query pada route statis; ownership checks diuji untuk sesi sendiri, sesi lain, row tidak ada, dan batch campuran.
+WF-01 Student API untuk session, validation, history/detail/delete, dan dashboard telah tersedia. History detail/delete satu row memakai `id` query pada route statis; ownership diuji untuk sesi sendiri, sesi lain, row tidak ada, dan batch campuran. Pencatatan monitoring WF-05 dan semua endpoint Lecturer API masih menunggu.
 
 ### 6.4 GET `/api/student/history`
 

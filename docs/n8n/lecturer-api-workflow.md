@@ -130,7 +130,7 @@ Logout dan pergantian password juga harus melalui autentikasi.
 
 ### 4.6 Status WF-04 dan Bukti Uji
 
-WF-04 (`DFA-NIM | WF-04 | Shared Authentication`, ID `Vv7k04GKQqTG7Cs2`) telah dipublikasikan sebagai sub-workflow. Aksi login, verifikasi token, logout, dan ganti password sudah tersedia; ini belum berarti endpoint publik WF-02 selesai.
+WF-04 (`DFA-NIM | WF-04 | Shared Authentication`, ID `Vv7k04GKQqTG7Cs2`) dan WF-02 (`DFA-NIM | WF-02 | Lecturer API`, ID `gtfrPHjp72iNKNxO`) telah dipublikasikan. WF-02 menyediakan login, logout, settings/profile, ganti password, dashboard, serta history list/detail/delete. Monitoring dan provisioning akun dosen awal masih menunggu.
 
 | Uji sub-workflow | Eksekusi | Hasil |
 |---|---:|---|
@@ -143,7 +143,7 @@ WF-04 (`DFA-NIM | WF-04 | Shared Authentication`, ID `Vv7k04GKQqTG7Cs2`) telah d
 | Login dengan password lama / baru | 72–73 | Password lama ditolak; password baru diterima |
 | Logout dan pemakaian ulang token | 74–75 | Logout berhasil; token lama ditolak |
 
-Akun uji dan sesi sintetis telah dihapus setelah pengujian. Payload eksekusi sukses, gagal, manual, dan progres node kini tidak disimpan agar password/token tidak tertinggal di execution history. Uji batas rate limit serta HTTP/Authorization endpoint WF-02 masih menunggu workflow API.
+Uji HTTP WF-02 (2026-12-07) dengan akun sintetis: login salah 401 `INVALID_CREDENTIALS`, login benar 200, settings hanya mengembalikan profil publik, password lemah 400, ganti password benar 200, token lama ditolak, password lama ditolak/password baru diterima, logout 200 dan token sesudah logout ditolak. Akun sintetis dihapus; tidak ada akun dosen produksi. Payload execution sukses/gagal/manual/progres WF-02 tidak disimpan agar password/token tidak tertinggal di execution history. Endpoint Lecturer History dan Monitoring masih menunggu.
 
 ## 5. Struktur Umum WF-02
 
@@ -683,21 +683,23 @@ Jangan mencatat password, token mentah, salt, atau hash kredensial dalam log umu
 | LEC-21 | Menggunakan token kedaluwarsa | HTTP 401 |
 | LEC-22 | Request tanpa token | HTTP 401 |
 
+**Bukti uji HTTP history/delete (2026-12-08):** LEC-08/09/10/11 lulus dengan list, filter `status`, `nim`, `date_from`/`date_to`, `session_id`, dan pagination `limit=2` + cursor. LEC-12/13 lulus (`?id=` 200; `?id=nope` 400 `INVALID_FIELD`; ID tidak ada 404). LEC-14/15 lulus: delete satu 200, pengulangan 404, tanpa konfirmasi 400, `DELETE_ALL` mengembalikan `deleted_count` dan hanya menyentuh `validation_history`. LEC-22 401 `LECTURER_TOKEN_INVALID`. Fixtures dibersihkan; dashboard mengecil sesuai jumlah record yang dihapus. LEC-16 masih menunggu endpoint monitoring.
+
 ## 12. Definition of Done
 
 WF-02 dianggap selesai apabila:
 
-- [ ] Login dosen berfungsi.
-- [ ] Verifikasi password menggunakan scrypt yang telah diverifikasi kompatibilitasnya.
-- [ ] Token sesi dapat dibuat dan diverifikasi.
-- [ ] Masa berlaku satu jam diterapkan.
-- [ ] Kebijakan satu sesi aktif berjalan.
-- [ ] Logout menginvalidasi token.
-- [ ] Dashboard menghitung statistik dengan benar.
-- [ ] Dosen dapat melihat seluruh riwayat.
-- [ ] Filter dan pagination berjalan.
-- [ ] Detail validasi dapat dilihat.
-- [ ] Penghapusan satu dan seluruh riwayat berfungsi.
+- [x] Login dosen berfungsi.
+- [x] Verifikasi password menggunakan scrypt yang telah diverifikasi kompatibilitasnya.
+- [x] Token sesi dapat dibuat dan diverifikasi.
+- [x] Masa berlaku satu jam diterapkan.
+- [x] Kebijakan satu sesi aktif berjalan.
+- [x] Logout menginvalidasi token.
+- [x] Dashboard menghitung statistik dengan benar.
+- [x] Dosen dapat melihat seluruh riwayat.
+- [x] Filter dan pagination berjalan.
+- [x] Detail validasi dapat dilihat.
+- [x] Penghapusan satu dan seluruh riwayat berfungsi.
 - [ ] Monitoring workflow dapat ditampilkan.
 - [ ] Pengaturan akun dapat dilihat.
 - [ ] Pergantian password menginvalidasi sesi.

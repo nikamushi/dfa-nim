@@ -5,7 +5,7 @@
 |---|---|
 | Proyek | DFA-NIM |
 | Versi | 1.0 |
-| Status | Phase 2 complete; Phase 3 in progress (3.1–3.2 done; 3.3 partial; 3.4 done; student 3.5 done) |
+| Status | Phase 2 complete; Phase 3 in progress (3.1–3.2, 3.4–3.6 done; student 3.5 done; 3.3 lecturer bootstrap, 3.7–3.8 pending) |
 | Referensi | `docs/prd.md` |
 
 ## 1. Tujuan
@@ -382,18 +382,18 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 - [ ] Menyiapkan akun awal dosen. — provisioning harus dilakukan pengelola pada lingkungan aman; tidak ada akun uji tersisa
 - [x] Membuat password hash menggunakan scrypt.
 - [x] Menyimpan salt dan menetapkan parameter hash teruji (`N=16384`, `r=8`, `p=1`, key 64 byte).
-- [x] Membuat aksi login pada WF-04. — endpoint publik WF-02 belum dibuat
+- [x] Membuat endpoint login WF-02 dan memanggil aksi login WF-04.
 - [x] Membuat token session dosen.
 - [x] Menyimpan hash token.
 - [x] Mengatur masa berlaku satu jam.
 - [x] Membatalkan session lama saat login baru.
-- [x] Membuat aksi logout pada WF-04.
-- [x] Membuat aksi ganti password pada WF-04.
-- [x] Menguji auth sub-workflow (credential/session). — pengujian endpoint authorization WF-02 masih menunggu WF-02.
+- [x] Membuat endpoint logout WF-02 dan aksi logout WF-04.
+- [x] Membuat endpoint ganti password WF-02 dan aksi WF-04.
+- [x] Menguji auth sub-workflow dan endpoint login/logout/settings/password dengan akun sintetis; fixture dibersihkan.
 
-**Bukti uji WF-04 (2026-12-07):** crypto probe execution `47`; bad password `68`; successful login `69`; single-session invalidation `56–57`; password change and token invalidation `70–73`; logout and token invalidation `74–75`. Setelah mitigasi enumerasi waktu, eksekusi `78` (username tidak ada) dan `79` (password salah) sama-sama menghasilkan `INVALID_CREDENTIALS`; waktu node scrypt 61 ms dan 66 ms. Login benar pasca-perubahan berhasil pada `80`. Akun dosen sintetis telah dihapus. WF-04 menonaktifkan penyimpanan payload eksekusi sukses/gagal/manual/progres agar rahasia tidak tertinggal di execution history.
+**Bukti uji WF-04/WF-02 (2026-12-07):** crypto probe execution `47`; WF-04 bad password/login/single-session/password change/logout/expired token tests `56–80`; unknown username `78` dan wrong password `79` sama-sama menghasilkan `INVALID_CREDENTIALS` (scrypt 61 ms dan 66 ms). WF-02 `gtfrPHjp72iNKNxO`: login salah/benar → 401/200; settings → 200 tanpa data rahasia; password lemah → 400; ganti password benar → 200 dan token lama invalid; password lama ditolak, password baru diterima; logout → 200 dan token sesudah logout ditolak. Akun sintetis `phase3_test_lecturer` dibersihkan. WF-04/WF-02 menonaktifkan penyimpanan payload eksekusi.
 
-**Status subfase:** 3.2 selesai. 3.3 belum selesai sampai bootstrap akun awal dilakukan aman; endpoint HTTP dan otorisasi masih menunggu WF-02.
+**Status subfase:** 3.2 selesai. 3.3 belum selesai sampai akun dosen awal diprovisioning aman; WF-02 sudah memiliki login, logout, settings, password, dan dashboard, sedangkan history/monitoring masih menunggu.
 
 Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 
@@ -432,29 +432,36 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 ### 3.5 History API
 
 - [x] Membuat API riwayat mahasiswa (list, detail, hapus satu, hapus terpilih).
-- [ ] Membuat API riwayat dosen.
+- [x] Membuat API riwayat dosen (list, detail, hapus satu, hapus semua).
 - [x] Mencari NIM dan memfilter status/tanggal pada Student API.
-- [ ] Mencari/filter status/tanggal/session pada Lecturer API.
+- [x] Mencari/filter status/tanggal/session pada Lecturer API.
 - [x] Membuat cursor pagination keyset `id ASC` pada Student API.
-- [ ] Membuat cursor pagination pada Lecturer API.
+- [x] Membuat cursor pagination keyset `id ASC` pada Lecturer API.
 - [x] Menghapus satu record milik mahasiswa dengan ownership check.
 - [x] Menghapus banyak record milik mahasiswa setelah semua ownership tervalidasi.
-- [ ] Membuat penghapusan seluruh riwayat oleh dosen.
-- [ ] Memastikan otorisasi penghapusan pada Lecturer API.
+- [x] Membuat penghapusan seluruh riwayat oleh dosen dengan konfirmasi eksplisit.
+- [x] Memastikan otorisasi penghapusan pada Lecturer API.
 
 **Bukti uji Student History (2026-12-07):** HTTP list empty → 200; limit 2 mengembalikan 2 row + cursor; halaman kedua mengembalikan 1 row; filter status, NIM, dan rentang tanggal bekerja. Detail sendiri → 200; detail sesi lain/tidak ditemukan → 404; ID malformed → 400. Delete sendiri → 200; delete sesi lain → 404; batch campuran → 404 tanpa penghapusan parsial. Semua fixture dibersihkan. WF-01 `PoH2bODjVSsIycyy` dipublikasikan; path single-record menggunakan `?id=` agar tidak terkena prefix webhook dinamis n8n.
 
 Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 
+**Bukti uji Lecturer History (2026-12-08):** HTTP `GET /api/lecturer/history` tanpa token → 401 `LECTURER_TOKEN_INVALID`; limit 2 mengembalikan 2 row + `next_cursor` id native, halaman kedua 1 row; filter `status=Accepted`, `nim=0012345678901`, rentang `date_from`/`date_to`, dan `session_id=1` bekerja; detail `?id=` → 200; `?id=nope` → 400 `INVALID_FIELD`. `DELETE /api/lecturer/history?id=` → 200 `{deleted:true}`, pengulangan → 404 `RECORD_NOT_FOUND`; ID malformed → 400; tanpa konfirmasi → 400; `DELETE_ALL` → `{deleted_count:2}`, list kosong; dashboard sesudahnya 0/0/0. Fixtures dibersihkan. WF-02 `gtfrPHjp72iNKNxO` dipublikasikan.
+
+Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
+
 ### 3.6 Dashboard API
 
-- [ ] Menghitung total validasi.
-- [ ] Menghitung Accepted.
-- [ ] Menghitung Rejected.
-- [ ] Menghitung acceptance rate.
-- [ ] Menghitung aktivitas terbaru.
-- [ ] Menghitung aktivitas 30 hari.
-- [ ] Memeriksa hasil setelah penghapusan data.
+- [x] Student dashboard menghitung total validasi.
+- [x] Student dashboard menghitung Accepted dan Rejected.
+- [x] Student dashboard menampilkan aktivitas terbaru.
+- [x] Lecturer dashboard menghitung total, Accepted, Rejected, dan acceptance rate.
+- [x] Lecturer dashboard menghitung aktivitas 30 hari.
+- [x] Memeriksa hasil setelah penghapusan data pada Student dan Lecturer dashboard.
+
+**Bukti uji dashboard (2026-12-07):** Student dashboard session kosong → 0/0/0; setelah 2 Accepted + 1 Rejected → total 3; penghapusan membuat statistik mengikuti 2 lalu 0. Lecturer dashboard session data kosong → 0/0/0, acceptance rate 0; setelah 2 Accepted + 1 Rejected → acceptance rate 66.67%, aktivitas WITA 30 hari berjumlah 3; setelah menghapus satu Accepted → total 2, Accepted 1, Rejected 1, rate 50%. Fixtures dibersihkan. WF-01 `PoH2bODjVSsIycyy` dan WF-02 `gtfrPHjp72iNKNxO` dipublikasikan.
+
+Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 
 ### 3.7 Monitoring API
 
