@@ -5,7 +5,7 @@
 |---|---|
 | Proyek | DFA-NIM |
 | Versi | 1.0 |
-| Status | Phase 2 complete; Phase 3 implemented (3.1–3.2, 3.4–3.6, 3.7 failure monitoring, 3.8 seed done; remaining: 3.3 lecturer bootstrap, 3.7 SUCCESS logging, 3.8 manual CSV export test) |
+| Status | Phase 2 complete; Phase 3 implemented (3.1–3.2, 3.4–3.6, 3.7 monitoring incl. SUCCESS logging, 3.8 seed done; remaining: 3.3 lecturer bootstrap, 3.8 manual CSV export test) |
 | Referensi | `docs/prd.md` |
 
 ## 1. Tujuan
@@ -471,9 +471,11 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 - [x] Menyimpan ringkasan error.
 - [x] Menyediakan endpoint monitoring.
 - [x] Menguji pencatatan kegagalan.
-- [ ] Mencatat execution `SUCCESS` melalui mekanisme terpisah (DoD WF-05 belum penuh).
+- [x] Mencatat execution `SUCCESS` melalui `Log Successful Execution` di WF-01 dan WF-02.
 
-**Bukti uji WF-05 (2026-12-08):** WF-05 `sX3HdZg6N2PIan7P` dipublikasikan dan dipasang sebagai Error Workflow pada WF-01/02/03/04 (`settings.errorWorkflow`). Uji payload lengkap → record `WF-01` dengan durasi 1250 ms; payload tanpa execution ID/timestamp selesai → `execution_id`, `finished_at`, `duration_ms` bernilai `null`; workflow tidak dikenal → `WF-UNKNOWN` + pesan default; payload dengan `password=...`, `token: ...`, dan `Bearer ...` tersimpan sebagai `[redacted]`. Kegagalan nyata lewat webhook sementara menghasilkan record `WF-06` tanpa menyimpan stack trace. `GET /api/lecturer/monitoring`: dosen → 200 dengan 6 workflow + riwayat kegagalan; mahasiswa/tanpa token → 401; tabel kosong → semua `last_execution_status` null dan `failures: []`. Fixture monitoring, sesi, dan akun sintetis dibersihkan; workflow probe diarsipkan. Pencatatan `SUCCESS` belum dibuat sehingga WF-05 belum memenuhi seluruh DoD.
+**Bukti uji WF-05 (2026-12-08):** WF-05 `sX3HdZg6N2PIan7P` dipublikasikan dan dipasang sebagai Error Workflow pada WF-01/02/03/04/06 (`settings.errorWorkflow`). Uji payload lengkap → record `WF-01` dengan durasi 1250 ms; payload tanpa execution ID/timestamp selesai → `execution_id`, `finished_at`, `duration_ms` bernilai `null`; workflow tidak dikenal → `WF-UNKNOWN` + pesan default; payload dengan `password=...`, `token: ...`, dan `Bearer ...` tersimpan sebagai `[redacted]`. Kegagalan nyata lewat webhook sementara menghasilkan record `WF-06` tanpa menyimpan stack trace. `GET /api/lecturer/monitoring`: dosen → 200 dengan 6 workflow + riwayat kegagalan; mahasiswa/tanpa token → 401; tabel kosong → semua `last_execution_status` null dan `failures: []`. Fixture monitoring, sesi, dan akun sintetis dibersihkan; workflow probe diarsipkan.
+
+**Bukti pencatatan SUCCESS (2026-12-08):** Setiap node webhook di WF-01 (5 entry) dan WF-02 (8 entry) menulis `$execution.customData.started_at`; setiap node `Respond` terhubung ke `Log Successful Execution` → `Insert Success Monitoring` (`onError: continueRegularOutput`, dieksekusi setelah respons terkirim). Uji: 4 request WF-01 (`session/init`, `validation`, `history`, `dashboard`) dan 6 request WF-02 (login, dashboard, settings, history, monitoring, logout) menghasilkan tepat 10 record `SUCCESS` dengan `execution_id` asli (519–539), `duration_ms` 235–794 ms, `record_source=real`. `GET /api/lecturer/monitoring` menampilkan `last_execution_status: SUCCESS` dan `last_duration_ms` untuk WF-01 dan WF-02. Fixture uji dihapus; empat tabel kembali 0 baris; workflow probe dan cleanup diarsipkan. Batasan: status monitoring mencerminkan keberhasilan eksekusi workflow, bukan status HTTP (respons 4xx pada request yang tetap selesai juga tercatat `SUCCESS`), dan baris monitoring tidak dibersihkan otomatis.
 
 Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 

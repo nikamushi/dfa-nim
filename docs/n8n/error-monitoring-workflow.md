@@ -308,17 +308,17 @@ Pesan error yang ditampilkan di dashboard harus berupa ringkasan yang aman.
 
 WF-05 dianggap selesai apabila:
 
-- [ ] Error Trigger dapat menerima kegagalan workflow.
-- [ ] Workflow utama telah dikonfigurasi menggunakan Error Workflow yang benar.
-- [ ] Informasi kegagalan dinormalisasi.
-- [ ] Record ERROR tersimpan di `workflow_monitoring`.
-- [ ] Pencatatan SUCCESS tersedia melalui mekanisme terpisah.
-- [ ] Informasi yang tidak tersedia ditangani dengan benar.
-- [ ] Tidak terjadi loop error monitoring.
-- [ ] Data monitoring dapat dibaca melalui WF-02.
-- [ ] Hanya dosen terautentikasi yang dapat melihat monitoring.
-- [ ] Pesan error tidak membocorkan informasi sensitif.
-- [ ] Seluruh pengujian telah dilakukan.
+- [x] Error Trigger dapat menerima kegagalan workflow.
+- [x] Workflow utama telah dikonfigurasi menggunakan Error Workflow yang benar.
+- [x] Informasi kegagalan dinormalisasi.
+- [x] Record ERROR tersimpan di `workflow_monitoring`.
+- [x] Pencatatan SUCCESS tersedia melalui mekanisme terpisah.
+- [x] Informasi yang tidak tersedia ditangani dengan benar.
+- [x] Tidak terjadi loop error monitoring.
+- [x] Data monitoring dapat dibaca melalui WF-02.
+- [x] Hanya dosen terautentikasi yang dapat melihat monitoring.
+- [x] Pesan error tidak membocorkan informasi sensitif.
+- [x] Seluruh pengujian telah dilakukan.
 
 ## 13. Catatan Teknis yang Harus Diverifikasi
 
@@ -347,7 +347,7 @@ Jangan mengasumsikan Error Trigger menangkap setiap jenis kegagalan dengan infor
 
 ## 15. Status Implementasi (2026-12-08)
 
-WF-05 dibuat sebagai `DFA-NIM | WF-05 | Error Monitoring` (ID `sX3HdZg6N2PIan7P`) dengan empat node: `Workflow Error Trigger`, `Extract Error Information`, `Normalize Monitoring Data`, dan `Insert Monitoring Record`. Workflow dipublikasikan lalu dipasang sebagai Error Workflow pada WF-01, WF-02, WF-03, dan WF-04.
+WF-05 dibuat sebagai `DFA-NIM | WF-05 | Error Monitoring` (ID `sX3HdZg6N2PIan7P`) dengan empat node: `Workflow Error Trigger`, `Extract Error Information`, `Normalize Monitoring Data`, dan `Insert Monitoring Record`. Workflow dipublikasikan lalu dipasang sebagai Error Workflow pada WF-01, WF-02, WF-03, WF-04, dan WF-06.
 
 Perilaku yang terverifikasi:
 
@@ -359,10 +359,13 @@ Perilaku yang terverifikasi:
 | Workflow tidak dikenal | `workflow_key = WF-UNKNOWN` |
 | Pesan mengandung password/token/Bearer | Disimpan sebagai `[redacted]` |
 | Kegagalan nyata (webhook sementara) | Record dibuat tanpa stack trace |
-| `GET /api/lecturer/monitoring` | 200 untuk dosen; 401 untuk mahasiswa/tanpa token; empty state benar |
+| Eksekusi sukses WF-01 (4 request) | 4 record `SUCCESS`, `execution_id` asli, durasi 256–794 ms |
+| Eksekusi sukses WF-02 (6 request) | 6 record `SUCCESS`, `execution_id` asli, durasi 235–371 ms |
+| `GET /api/lecturer/monitoring` | 200 untuk dosen; 401 untuk mahasiswa/tanpa token; `last_execution_status: SUCCESS`; empty state benar |
 
 Catatan keputusan:
 
 - Monitoring mencatat execution utama API (`WF-01`, `WF-02`, `WF-06`); sub-workflow `WF-03` dan `WF-04` tidak dicatat terpisah agar tidak terjadi pencatatan ganda.
 - File `workflow_monitoring` menyimpan `record_source = real`; seed demo memakai `demo_seed`.
-- Pencatatan execution `SUCCESS` belum diimplementasikan. Endpoint monitoring sudah menampilkan `last_execution_status` sehingga mekanisme ini dapat ditambahkan tanpa mengubah kontrak API.
+- Pencatatan `SUCCESS` dilakukan di dalam WF-01 dan WF-02, bukan di WF-05: setiap node webhook menulis `$execution.customData.started_at`, lalu setiap node `Respond` terhubung ke `Log Successful Execution` → `Insert Success Monitoring` dengan `onError: continueRegularOutput`. Node ini berjalan setelah respons terkirim sehingga tidak menambah latensi klien. WF-05 tetap khusus kegagalan.
+- `status` merekam status eksekusi workflow, bukan status HTTP: respons 4xx dari request yang selesai normal tetap tercatat `SUCCESS`. Baris monitoring tidak dibersihkan otomatis; pembersihan dilakukan manual seperti backup di `docs/n8n/data-tables.md` §15.

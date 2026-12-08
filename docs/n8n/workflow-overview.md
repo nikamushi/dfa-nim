@@ -271,7 +271,7 @@ Data yang dicatat:
 
 ### Current implementation status (2026-12-08)
 
-WF-05 (`sX3HdZg6N2PIan7P`) telah dipublikasikan dan dipasang sebagai Error Workflow pada WF-01/02/03/04. Error Trigger menormalisasi payload, meredaksi password/token/Bearer, dan menulis record `ERROR` ke `workflow_monitoring`. `GET /api/lecturer/monitoring` di WF-02 mengelompokkan record per workflow dan mengembalikan riwayat kegagalan terbaru. Pencatatan eksekusi `SUCCESS` belum diimplementasikan.
+WF-05 (`sX3HdZg6N2PIan7P`) telah dipublikasikan dan dipasang sebagai Error Workflow pada WF-01/02/03/04/06. Error Trigger menormalisasi payload, meredaksi password/token/Bearer, dan menulis record `ERROR` ke `workflow_monitoring`. Pencatatan `SUCCESS` dilakukan di WF-01 dan WF-02: setiap webhook menandai `started_at` di execution custom data dan setiap node `Respond` berlanjut ke `Log Successful Execution` → `Insert Success Monitoring` (setelah respons terkirim). `GET /api/lecturer/monitoring` di WF-02 mengelompokkan record per workflow dan mengembalikan riwayat kegagalan terbaru.
 
 ## 9. WF-06 — Demo Seed
 
