@@ -35,4 +35,4 @@ Sumber kebenaran proyek ada di [`docs/`](docs/). Mulai dari [`docs/README.md`](d
 
 ## Status
 
-Phase 2 (DFA engine) dan Phase 3 (backend workflow and persistence) selesai. Phase 4 (frontend features) belum dimulai.
+Phase 2 (DFA engine), Phase 3 (backend workflow and persistence), dan Phase 4 (frontend features) selesai. Phase 5 (testing and quality assurance) belum dimulai.

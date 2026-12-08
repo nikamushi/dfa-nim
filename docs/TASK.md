@@ -510,53 +510,70 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 
 ### 4.1 Shared Components
 
-- [ ] Membuat layout utama.
-- [ ] Membuat navigasi.
-- [ ] Membuat sidebar.
-- [ ] Membuat header.
-- [ ] Membuat komponen button.
-- [ ] Membuat komponen input.
-- [ ] Membuat komponen card.
-- [ ] Membuat komponen table.
-- [ ] Membuat komponen modal.
-- [ ] Membuat loading dan skeleton.
-- [ ] Membuat error state.
-- [ ] Membuat empty state.
+- [x] Membuat layout utama.
+- [x] Membuat navigasi.
+- [x] Membuat sidebar.
+- [x] Membuat header.
+- [x] Membuat komponen button.
+- [x] Membuat komponen input.
+- [x] Membuat komponen card.
+- [x] Membuat komponen table.
+- [x] Membuat komponen modal.
+- [x] Membuat loading dan skeleton.
+- [x] Membuat error state.
+- [x] Membuat empty state.
 
 ### 4.2 Student Pages
 
-- [ ] Membuat Landing Page.
-- [ ] Membuat Student Dashboard.
-- [ ] Membuat Validator.
-- [ ] Membuat Manual Simulator.
-- [ ] Membuat Automatic Simulator.
-- [ ] Membuat DFA Visualization.
-- [ ] Membuat Student History.
-- [ ] Membuat Validation Detail.
-- [ ] Membuat DFA Guide.
+- [x] Membuat Landing Page.
+- [x] Membuat Student Dashboard.
+- [x] Membuat Validator.
+- [x] Membuat Manual Simulator.
+- [x] Membuat Automatic Simulator.
+- [x] Membuat DFA Visualization.
+- [x] Membuat Student History.
+- [x] Membuat Validation Detail.
+- [x] Membuat DFA Guide.
 
 ### 4.3 Lecturer Pages
 
-- [ ] Membuat Lecturer Login.
-- [ ] Membuat Lecturer Dashboard.
-- [ ] Membuat Lecturer History.
-- [ ] Membuat Validation Detail.
-- [ ] Membuat Workflow Management.
-- [ ] Membuat Settings.
-- [ ] Membuat Change Password.
+- [x] Membuat Lecturer Login.
+- [x] Membuat Lecturer Dashboard.
+- [x] Membuat Lecturer History.
+- [x] Membuat Validation Detail.
+- [x] Membuat Workflow Management.
+- [x] Membuat Settings.
+- [x] Membuat Change Password.
 
 ### 4.4 Frontend Integration
 
-- [ ] Menghubungkan frontend dengan session API.
-- [ ] Menghubungkan validator dengan n8n.
-- [ ] Menghubungkan simulator dengan trace.
-- [ ] Menghubungkan history dengan API.
-- [ ] Menghubungkan dashboard dengan API.
-- [ ] Menghubungkan login dosen dengan API.
-- [ ] Menghubungkan monitoring dengan API.
-- [ ] Menangani error jaringan.
-- [ ] Menangani session kedaluwarsa.
-- [ ] Menguji tampilan responsif.
+- [x] Menghubungkan frontend dengan session API.
+- [x] Menghubungkan validator dengan n8n.
+- [x] Menghubungkan simulator dengan trace.
+- [x] Menghubungkan history dengan API.
+- [x] Menghubungkan dashboard dengan API.
+- [x] Menghubungkan login dosen dengan API.
+- [x] Menghubungkan monitoring dengan API.
+- [x] Menangani error jaringan.
+- [x] Menangani session kedaluwarsa.
+- [x] Menguji tampilan responsif.
+
+**Bukti implementasi (2026-12-08):** Seluruh halaman dan komponen Fase 4 dibuat di `src/` sesuai struktur `docs/Architecture.md` §5.1 dan token `docs/DESIGN.md` + `docs/DesignSystem.md` (Neo-Brutalism: border hitam, radius 0, tanpa gradient/glassmorphism). Ringkasan per bagian:
+
+- **4.1 Shared Components:** `components/layout/` (`side-nav-layout` dengan drawer mobile, header, sidebar, notice, logout; `public-layout`; `student-layout`; `lecturer-layout`), `components/ui/` (`button`, `input`, `select`, `card`, `badge`, `status-badge`, `table`, `modal` berbasis `<dialog>` native, `feedback` berisi `LoadingState`, `Skeleton`, `ErrorState`, `EmptyState`), serta `components/shared/` (`page-header`, `stat-card`, `not-found-page`).
+- **4.2 Student Pages:** landing, dashboard (stat + aktivitas terbaru), validator (form tanpa `maxLength`, request_id unik, mode manual/otomatis), `Simulator` (manual Next/Finish, otomatis Play/Pause/Reset, reduced-motion lewat CSS), `StateRail` + `TraceTable` + `ResultPanel` + `ValidationSummary` + `DetailTrace`, riwayat dengan filter dan pagination cursor, detail record, dan panduan DFA dengan rail 15 state.
+- **4.3 Lecturer Pages:** login, dashboard (stat, acceptance rate, grafik batang 30 hari CSS-only), riwayat dengan filter dan hapus, detail record, monitoring workflow (status manual/recorded, bukan live), pengaturan (info aplikasi, workflow, sesi, tautan ganti password), dan ganti password.
+- **4.4 Frontend Integration:** `services/api.ts` mem-parse envelope `{success,data,error}` dan melempar `ApiError`; `session.service.ts` mengelola `/api/session/init` (`session_token`) di `localStorage` (`dfa_nim_student_session`, 30 hari) dengan auto-renew; `lecturer.service.ts` + `lecturer-auth-context` memakai `sessionStorage` (`dfa_nim_lecturer_session`, 1 jam, satu token aktif). Error jaringan, 401 (retry sekali untuk mahasiswa, redirect login untuk dosen), timeout, dan empty state ditangani di `use-api-resource`/`use-lecturer-resource`. Vite proxy mempertahankan prefix `/api` karena webhook n8n sudah diawali `api/`.
+
+**Bukti verifikasi (2026-12-08):**
+
+- `npm run build` → sukses (2342 modul, CSS 25,46 kB, JS 407,73 kB).
+- `npm run lint` → tanpa error; sisa 6 warning: 3 fast-refresh pada file yang mengekspor konstanta bersama komponen (`button`, `lecturer-auth-context`, `student-session-context`) dan 3 `set-state-in-effect` pada titik sinkronisasi dengan sistem eksternal (`side-nav-layout` untuk `matchMedia`, `student-session-context` untuk sesi tersimpan, `use-api-resource` untuk status loading). Warning `set-state-in-effect` pada `simulator` sudah dihilangkan dengan menurunkan status bermain dari render.
+- Smoke API lewat Vite proxy (semua 200): `/api/session/init`; `/api/validation` Accepted dan Rejected; dashboard/history/detail mahasiswa; hapus satuan dan massal mahasiswa; login, dashboard, history, detail, monitoring, settings, logout dosen; setelah logout endpoint dosen mengembalikan 401.
+- Verifikasi visual desktop 1440px: landing, dashboard, validator (hasil Accepted, langkah manual, hasil Rejected dengan dead state), detail record, riwayat, panduan, login dosen, dashboard dosen, riwayat dosen, workflow, pengaturan, dan halaman logout.
+- Verifikasi visual mobile 390px (viewport emulation): landing, dashboard berisi data, drawer navigasi, dan validator; `document.body.scrollWidth === 390` tanpa overflow horizontal.
+- Record uji dihapus setelah verifikasi; `validation_history`, `anonymous_sessions`, dan `workflow_monitoring` kembali 0 baris, `lecturer_accounts` tetap 1 baris (`dosen`).
+- Graphify: `graphify update .` berhasil memperbarui `graphify-out/` → 625 node, 1336 edge, 67 community (komunitas berubah, 9 label lama diganti nama berdasarkan hub). Peringatan yang muncul: 9 file tanpa ekstensi didukung dilewati dan 2 node fail-closed dipertahankan karena aturan ignore berubah; keduanya tidak menghalangi update. Verifikasi ulang menghasilkan `No code-graph topology changes detected` dengan exit code 0.
 
 **Deliverable:**
 - Aplikasi frontend terintegrasi dengan n8n.

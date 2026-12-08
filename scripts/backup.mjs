@@ -21,12 +21,6 @@ import { createClient, DATA_TABLES, parseArgs, PROJECT_ID } from './n8n-mcp.mjs'
 
 const PAGE_SIZE = 100;
 
-class CliError extends Error {}
-
-function fail(message) {
-  throw new CliError(message);
-}
-
 function slug(value) {
   return String(value).replace(/[^a-zA-Z0-9._-]+/g, '-');
 }

@@ -18,10 +18,10 @@ export default defineConfig(({ mode }) => {
     server: {
       proxy: webhookBase
         ? {
+            // Webhook n8n memakai path `api/...`, jadi prefix /api dipertahankan.
             '/api': {
               target: webhookBase,
               changeOrigin: true,
-              rewrite: (path) => path.replace(/^\/api/, ''),
             },
           }
         : undefined,
