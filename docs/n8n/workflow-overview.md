@@ -158,7 +158,7 @@ Menangani autentikasi dan operasi administratif dosen.
 
 ### Current implementation status (2026-12-08)
 
-WF-02 (`gtfrPHjp72iNKNxO`) telah dipublikasikan dengan login, logout, settings/profile, ganti password, dashboard, history list/detail/delete, dan monitoring. Login, password, history, delete, dan monitoring sudah diuji dengan akun sintetis yang dibersihkan sesudahnya. Provisioning akun awal dosen belum selesai.
+WF-02 (`gtfrPHjp72iNKNxO`) telah dipublikasikan dengan login, logout, settings/profile, ganti password, dashboard, history list/detail/delete, dan monitoring. Login, password, history, delete, dan monitoring sudah diuji dengan akun sintetis yang dibersihkan sesudahnya. Akun dosen awal `dosen` diprovisioning dengan `scripts/bootstrap-lecturer.mjs` (scrypt, password di `.secrets/`, login 200) pada 2026-12-08.
 
 ## 6. WF-03 — DFA Engine
 
@@ -228,7 +228,7 @@ Menyediakan logika autentikasi yang digunakan oleh Student API dan Lecturer API.
 - Jangan menyimpan password plaintext.
 - Jangan menggunakan SHA-256 sebagai password hashing.
 
-Kompatibilitas scrypt terbukti pada n8n Cloud (2026-12-07): `scryptSync`, `randomBytes`, `createHash`, dan `timingSafeEqual` berhasil. WF-04 (`Vv7k04GKQqTG7Cs2`) telah dipublikasikan sebagai sub-workflow; batas scrypt `N=16384, r=8, p=1`, key 64 byte, salt 16 byte. Execution payload sukses, gagal, manual, dan progres node tidak disimpan untuk mencegah password/token tersimpan di history. Endpoint WF-01/WF-02 dan provisioning akun awal tetap dikerjakan pada subfase berikutnya.
+Kompatibilitas scrypt terbukti pada n8n Cloud (2026-12-07): `scryptSync`, `randomBytes`, `createHash`, dan `timingSafeEqual` berhasil. WF-04 (`Vv7k04GKQqTG7Cs2`) telah dipublikasikan sebagai sub-workflow; batas scrypt `N=16384, r=8, p=1`, key 64 byte, salt 16 byte. Execution payload sukses, gagal, manual, dan progres node tidak disimpan untuk mencegah password/token tersimpan di history. Endpoint WF-01/WF-02 sudah selesai; akun dosen awal diprovisioning lewat `scripts/bootstrap-lecturer.mjs` pada 2026-12-08.
 
 ## 8. WF-05 — Error Monitoring
 

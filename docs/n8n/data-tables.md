@@ -484,6 +484,15 @@ Prosedur backup:
 
 Jangan menyimpan backup yang berisi data sensitif di repository publik.
 
+Implementasi backup (2026-12-08): `scripts/backup.mjs` menjalankan langkah 1–4 secara otomatis.
+
+```bash
+N8N_MCP_TOKEN=... node scripts/backup.mjs            # .backup/<timestamp>/
+N8N_MCP_TOKEN=... node scripts/backup.mjs --out .backup/manual
+```
+
+Hasil: `tables/<nama>.json` (pagination 100 baris), `workflows/<nama>-<id>.json`, dan `manifest.json` berisi jumlah baris serta sha256 tiap file. Folder `.backup/` gitignored karena dapat memuat hash password dosen. Ekspor CSV lewat UI n8n tetap bisa dipakai untuk pemeriksaan manual.
+
 Prosedur pemulihan:
 
 1. Periksa kondisi Data Tables.

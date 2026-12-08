@@ -141,6 +141,14 @@ Proses setup:
 
 Proses setup tidak boleh memasukkan password ke workflow JSON, frontend source code, atau repository publik.
 
+Implementasi: `scripts/bootstrap-lecturer.mjs` (Node, tanpa dependency tambahan).
+
+```bash
+N8N_MCP_TOKEN=... node scripts/bootstrap-lecturer.mjs --username dosen --generate
+```
+
+Skrip menghitung scrypt/salt, menolak username duplikat, memverifikasi hash tersimpan, dan menguji login. Password acak hanya ditulis ke `.secrets/lecturer-initial.txt` (gitignored). Opsi `--password` memakai password yang diberikan tanpa mencetaknya. Detail bukti ada di `docs/TASK.md` §3.3.
+
 ### 4.2 Password Hashing
 
 Algoritma yang digunakan:
@@ -301,8 +309,8 @@ Keterbatasan:
 - [ ] Backend hanya menyimpan hash token mahasiswa.
 - [ ] Expiry sesi diperiksa backend.
 - [ ] Kepemilikan riwayat diverifikasi backend.
-- [ ] Akun dosen dapat dibuat melalui setup.
-- [ ] Password hashing berhasil diuji.
+- [x] Akun dosen dapat dibuat melalui setup.
+- [x] Password hashing berhasil diuji.
 - [ ] Token dosen disimpan di sessionStorage.
 - [ ] Satu token dosen aktif pada satu waktu.
 - [ ] Logout menginvalidasi token backend.

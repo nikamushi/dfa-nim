@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "backup": "node scripts/backup.mjs",
+    "bootstrap:lecturer": "node scripts/bootstrap-lecturer.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

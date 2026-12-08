@@ -13,6 +13,18 @@ npm run lint
 
 `npm run dev` memakai proxy `/api` ke `N8N_WEBHOOK_BASE_URL` dari `.env` (lihat `.env.example`).
 
+## Operasional
+
+```bash
+# provisioning akun dosen awal (password acak -> .secrets/lecturer-initial.txt)
+N8N_MCP_TOKEN=... npm run bootstrap:lecturer -- --username dosen --generate
+
+# backup Data Tables + workflow ke .backup/<timestamp>/
+N8N_MCP_TOKEN=... npm run backup
+```
+
+Keduanya butuh token MCP n8n di environment dan tidak menyimpan kredensial ke repository.
+
 ## Stack
 
 React, TypeScript, Vite, Tailwind CSS, React Router, n8n Cloud, n8n Data Tables.
@@ -23,4 +35,4 @@ Sumber kebenaran proyek ada di [`docs/`](docs/). Mulai dari [`docs/README.md`](d
 
 ## Status
 
-Phase 2 (DFA engine) selesai. Phase 3 (backend workflow and persistence) belum dimulai.
+Phase 2 (DFA engine) dan Phase 3 (backend workflow and persistence) selesai. Phase 4 (frontend features) belum dimulai.

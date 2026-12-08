@@ -13,4 +13,6 @@ skills-lock.json
 AGENTS.md
 logs/
 *.log
+.backup/
+.secrets/
 .DS_Store

@@ -5,7 +5,7 @@
 |---|---|
 | Proyek | DFA-NIM |
 | Versi | 1.0 |
-| Status | Phase 2 complete; Phase 3 implemented (3.1–3.2, 3.4–3.6, 3.7 monitoring incl. SUCCESS logging, 3.8 seed done; remaining: 3.3 lecturer bootstrap, 3.8 manual CSV export test) |
+| Status | Phase 3 complete (3.1–3.8 done, including lecturer bootstrap and JSON backup); Phase 4 not started |
 | Referensi | `docs/prd.md` |
 
 ## 1. Tujuan
@@ -379,7 +379,7 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 
 ### 3.3 Lecturer Authentication
 
-- [ ] Menyiapkan akun awal dosen. — provisioning harus dilakukan pengelola pada lingkungan aman; tidak ada akun uji tersisa
+- [x] Menyiapkan akun awal dosen. — provisioning lewat `scripts/bootstrap-lecturer.mjs`; password hanya di `.secrets/` (gitignored), tidak masuk repo
 - [x] Membuat password hash menggunakan scrypt.
 - [x] Menyimpan salt dan menetapkan parameter hash teruji (`N=16384`, `r=8`, `p=1`, key 64 byte).
 - [x] Membuat endpoint login WF-02 dan memanggil aksi login WF-04.
@@ -393,7 +393,9 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 
 **Bukti uji WF-04/WF-02 (2026-12-07):** crypto probe execution `47`; WF-04 bad password/login/single-session/password change/logout/expired token tests `56–80`; unknown username `78` dan wrong password `79` sama-sama menghasilkan `INVALID_CREDENTIALS` (scrypt 61 ms dan 66 ms). WF-02 `gtfrPHjp72iNKNxO`: login salah/benar → 401/200; settings → 200 tanpa data rahasia; password lemah → 400; ganti password benar → 200 dan token lama invalid; password lama ditolak, password baru diterima; logout → 200 dan token sesudah logout ditolak. Akun sintetis `phase3_test_lecturer` dibersihkan. WF-04/WF-02 menonaktifkan penyimpanan payload eksekusi.
 
-**Status subfase:** 3.2 selesai. 3.3 belum selesai sampai akun dosen awal diprovisioning aman; WF-02 sudah memiliki login, logout, settings, password, dan dashboard, sedangkan history/monitoring masih menunggu.
+**Bukti provisioning akun awal (2026-12-08):** `scripts/bootstrap-lecturer.mjs` membuat akun `dosen` (display name `Dosen DFA-NIM`, row id 1) dengan scrypt `N=16384, r=8, p=1`, key 64 byte, salt acak 16 byte. Skrip menolak username duplikat, memverifikasi hash/salt tersimpan, dan memeriksa login lewat `POST /api/lecturer/login` (hasil 200) lalu logout. Password acak hanya ditulis ke `.secrets/lecturer-initial.txt` (gitignored) dan dapat diganti lewat `PATCH /api/lecturer/settings/password` setelah login pertama. Baris monitoring/sesi hasil verifikasi dibersihkan; `lecturer_accounts` berisi 1 baris dan tabel lain 0. Tidak ada kredensial di repository, workflow JSON, atau source frontend.
+
+**Status subfase:** 3.2 dan 3.3 selesai; akun dosen awal sudah diprovisioning dan diverifikasi login.
 
 Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 
@@ -485,10 +487,12 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 - [x] Menambahkan penanda `demo_seed`.
 - [x] Memastikan seed dapat dijalankan ulang.
 - [x] Memastikan seed tidak menghapus data asli.
-- [ ] Menguji ekspor Data Tables melalui UI n8n Cloud (langkah manual pengelola).
+- [x] Menguji ekspor Data Tables dan workflow n8n (backup JSON via `scripts/backup.mjs`).
 - [x] Mendokumentasikan prosedur backup.
 
-**Bukti uji WF-06 (2026-12-08):** WF-06 `cOa6oRhwnoSm4Ofw` (manual trigger, tanpa endpoint publik) dijalankan dengan sesi demo nyata. Konfigurasi kosong dan session ID tidak ada menghentikan workflow dengan pesan jelas. Seed pertama menghasilkan 16 record `validation_history` (11 Accepted, 5 Rejected) dengan trace dari WF-03 (13 langkah berakhir `q13`) dan 7 record `workflow_monitoring` `demo_seed` (6 SUCCESS, 1 ERROR sintetis). Menjalankan ulang tetap 16 record seed dan `request_id` unik; satu record asli (`record_source=user`) tetap utuh. Dashboard mahasiswa/dosen menampilkan 17 record, acceptance rate 70.59%, dan aktivitas 30 hari; endpoint monitoring menampilkan data demo. Semua fixture (seed, record asli uji, sesi, akun) dihapus dan empat tabel kembali 0 baris. `Seed Configuration` dikembalikan ke session ID kosong. Prosedur backup/restore ada di `docs/n8n/data-tables.md` §15 dan `docs/Architecture.md` §14; uji ekspor CSV melalui UI tetap manual.
+**Bukti uji WF-06 (2026-12-08):** WF-06 `cOa6oRhwnoSm4Ofw` (manual trigger, tanpa endpoint publik) dijalankan dengan sesi demo nyata. Konfigurasi kosong dan session ID tidak ada menghentikan workflow dengan pesan jelas. Seed pertama menghasilkan 16 record `validation_history` (11 Accepted, 5 Rejected) dengan trace dari WF-03 (13 langkah berakhir `q13`) dan 7 record `workflow_monitoring` `demo_seed` (6 SUCCESS, 1 ERROR sintetis). Menjalankan ulang tetap 16 record seed dan `request_id` unik; satu record asli (`record_source=user`) tetap utuh. Dashboard mahasiswa/dosen menampilkan 17 record, acceptance rate 70.59%, dan aktivitas 30 hari; endpoint monitoring menampilkan data demo. Semua fixture (seed, record asli uji, sesi, akun) dihapus dan empat tabel kembali 0 baris. `Seed Configuration` dikembalikan ke session ID kosong. Prosedur backup/restore ada di `docs/n8n/data-tables.md` §15 dan `docs/Architecture.md` §14.
+
+**Bukti backup (2026-12-08):** `scripts/backup.mjs` mengekspor empat Data Table (dengan pagination 100 baris) dan enam workflow `DFA-NIM | WF-*` ke `.backup/<timestamp>/` berisi JSON per tabel, JSON per workflow, dan `manifest.json` dengan sha256 setiap file. Uji pertama (`--out .backup/phase3-final`) menghasilkan 4 file tabel kosong dan 6 file workflow; uji kedua setelah provisioning menghasilkan `lecturer_accounts` 1 baris (hash + salt), tabel lain 0 baris, dan 6 file workflow, exit 0. Folder `.backup/` dan `.secrets/` sudah gitignored karena dapat memuat hash password dosen. Ekspor CSV manual melalui UI n8n tetap tersedia tetapi tidak lagi menjadi satu-satunya jalur backup.
 
 Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 
