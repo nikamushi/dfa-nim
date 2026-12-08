@@ -683,7 +683,9 @@ Jangan mencatat password, token mentah, salt, atau hash kredensial dalam log umu
 | LEC-21 | Menggunakan token kedaluwarsa | HTTP 401 |
 | LEC-22 | Request tanpa token | HTTP 401 |
 
-**Bukti uji HTTP history/delete (2026-12-08):** LEC-08/09/10/11 lulus dengan list, filter `status`, `nim`, `date_from`/`date_to`, `session_id`, dan pagination `limit=2` + cursor. LEC-12/13 lulus (`?id=` 200; `?id=nope` 400 `INVALID_FIELD`; ID tidak ada 404). LEC-14/15 lulus: delete satu 200, pengulangan 404, tanpa konfirmasi 400, `DELETE_ALL` mengembalikan `deleted_count` dan hanya menyentuh `validation_history`. LEC-22 401 `LECTURER_TOKEN_INVALID`. Fixtures dibersihkan; dashboard mengecil sesuai jumlah record yang dihapus. LEC-16 masih menunggu endpoint monitoring.
+**Bukti uji HTTP history/delete (2026-12-08):** LEC-08/09/10/11 lulus dengan list, filter `status`, `nim`, `date_from`/`date_to`, `session_id`, dan pagination `limit=2` + cursor. LEC-12/13 lulus (`?id=` 200; `?id=nope` 400 `INVALID_FIELD`; ID tidak ada 404). LEC-14/15 lulus: delete satu 200, pengulangan 404, tanpa konfirmasi 400, `DELETE_ALL` mengembalikan `deleted_count` dan hanya menyentuh `validation_history`. LEC-22 401 `LECTURER_TOKEN_INVALID`. Fixtures dibersihkan; dashboard mengecil sesuai jumlah record yang dihapus.
+
+**Bukti uji monitoring (2026-12-08):** `GET /api/lecturer/monitoring` dengan token dosen → 200 berisi enam workflow dan riwayat kegagalan; token mahasiswa/tanpa token → 401 `LECTURER_TOKEN_INVALID`; tabel kosong → semua status `null`, `failures: []`. Pesan error yang mengandung password/token/Bearer tersimpan sebagai `[redacted]`.
 
 ## 12. Definition of Done
 
@@ -700,7 +702,7 @@ WF-02 dianggap selesai apabila:
 - [x] Filter dan pagination berjalan.
 - [x] Detail validasi dapat dilihat.
 - [x] Penghapusan satu dan seluruh riwayat berfungsi.
-- [ ] Monitoring workflow dapat ditampilkan.
+- [x] Monitoring workflow dapat ditampilkan.
 - [ ] Pengaturan akun dapat dilihat.
 - [ ] Pergantian password menginvalidasi sesi.
 - [ ] Tidak ada data autentikasi sensitif yang terekspos.

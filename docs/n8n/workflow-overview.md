@@ -156,9 +156,9 @@ Menangani autentikasi dan operasi administratif dosen.
 - Dashboard menghitung statistik dari data yang tersimpan.
 - Perubahan password menginvalidasi sesi aktif.
 
-### Current implementation status (2026-12-07)
+### Current implementation status (2026-12-08)
 
-WF-02 (`gtfrPHjp72iNKNxO`) telah dipublikasikan dengan login, logout, settings/profile, ganti password, dan dashboard. Login serta perubahan password sudah diuji dengan akun sintetis yang dibersihkan sesudahnya. History/monitoring dan provisioning akun awal dosen belum selesai.
+WF-02 (`gtfrPHjp72iNKNxO`) telah dipublikasikan dengan login, logout, settings/profile, ganti password, dashboard, history list/detail/delete, dan monitoring. Login, password, history, delete, dan monitoring sudah diuji dengan akun sintetis yang dibersihkan sesudahnya. Provisioning akun awal dosen belum selesai.
 
 ## 6. WF-03 — DFA Engine
 
@@ -268,6 +268,10 @@ Data yang dicatat:
 - Status active/inactive dikelola manual.
 - Tidak menggunakan n8n API untuk memeriksa status workflow secara real-time.
 - Data monitoring tidak menjamin seluruh kegagalan tercatat.
+
+### Current implementation status (2026-12-08)
+
+WF-05 (`sX3HdZg6N2PIan7P`) telah dipublikasikan dan dipasang sebagai Error Workflow pada WF-01/02/03/04. Error Trigger menormalisasi payload, meredaksi password/token/Bearer, dan menulis record `ERROR` ke `workflow_monitoring`. `GET /api/lecturer/monitoring` di WF-02 mengelompokkan record per workflow dan mengembalikan riwayat kegagalan terbaru. Pencatatan eksekusi `SUCCESS` belum diimplementasikan.
 
 ## 9. WF-06 — Demo Seed
 

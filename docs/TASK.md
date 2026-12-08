@@ -5,7 +5,7 @@
 |---|---|
 | Proyek | DFA-NIM |
 | Versi | 1.0 |
-| Status | Phase 2 complete; Phase 3 in progress (3.1–3.2, 3.4–3.6 done; student 3.5 done; 3.3 lecturer bootstrap, 3.7–3.8 pending) |
+| Status | Phase 2 complete; Phase 3 in progress (3.1–3.2, 3.4–3.6 done; 3.7 failure monitoring done; 3.3 bootstrap, 3.7 success logging, 3.8 pending) |
 | Referensi | `docs/prd.md` |
 
 ## 1. Tujuan
@@ -465,12 +465,17 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 
 ### 3.7 Monitoring API
 
-- [ ] Membuat pencatatan eksekusi workflow.
-- [ ] Membuat pencatatan kegagalan.
-- [ ] Menghubungkan Error Trigger.
-- [ ] Menyimpan ringkasan error.
-- [ ] Menyediakan endpoint monitoring.
-- [ ] Menguji pencatatan kegagalan.
+- [x] Membuat pencatatan eksekusi workflow (record `ERROR` dari Error Trigger).
+- [x] Membuat pencatatan kegagalan.
+- [x] Menghubungkan Error Trigger.
+- [x] Menyimpan ringkasan error.
+- [x] Menyediakan endpoint monitoring.
+- [x] Menguji pencatatan kegagalan.
+- [ ] Mencatat execution `SUCCESS` melalui mekanisme terpisah (DoD WF-05 belum penuh).
+
+**Bukti uji WF-05 (2026-12-08):** WF-05 `sX3HdZg6N2PIan7P` dipublikasikan dan dipasang sebagai Error Workflow pada WF-01/02/03/04 (`settings.errorWorkflow`). Uji payload lengkap → record `WF-01` dengan durasi 1250 ms; payload tanpa execution ID/timestamp selesai → `execution_id`, `finished_at`, `duration_ms` bernilai `null`; workflow tidak dikenal → `WF-UNKNOWN` + pesan default; payload dengan `password=...`, `token: ...`, dan `Bearer ...` tersimpan sebagai `[redacted]`. Kegagalan nyata lewat webhook sementara menghasilkan record `WF-06` tanpa menyimpan stack trace. `GET /api/lecturer/monitoring`: dosen → 200 dengan 6 workflow + riwayat kegagalan; mahasiswa/tanpa token → 401; tabel kosong → semua `last_execution_status` null dan `failures: []`. Fixture monitoring, sesi, dan akun sintetis dibersihkan; workflow probe diarsipkan. Pencatatan `SUCCESS` belum dibuat sehingga WF-05 belum memenuhi seluruh DoD.
+
+Graphify: `graphify update .` → exit 0, `No code-graph topology changes detected` (perubahan hanya dokumen).
 
 ### 3.8 Seed Data and Backup
 

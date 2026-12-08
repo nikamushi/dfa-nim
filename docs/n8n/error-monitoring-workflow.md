@@ -344,3 +344,25 @@ Jangan mengasumsikan Error Trigger menangkap setiap jenis kegagalan dengan infor
 - `docs/n8n/data-tables.md`
 - `docs/api/API-SPECIFICATION.md`
 - `docs/technical-audit.md`
+
+## 15. Status Implementasi (2026-12-08)
+
+WF-05 dibuat sebagai `DFA-NIM | WF-05 | Error Monitoring` (ID `sX3HdZg6N2PIan7P`) dengan empat node: `Workflow Error Trigger`, `Extract Error Information`, `Normalize Monitoring Data`, dan `Insert Monitoring Record`. Workflow dipublikasikan lalu dipasang sebagai Error Workflow pada WF-01, WF-02, WF-03, dan WF-04.
+
+Perilaku yang terverifikasi:
+
+| Uji | Hasil |
+|---|---|
+| Payload Error Trigger lengkap | Record `ERROR` tersimpan dengan `duration_ms` dari `startedAt`/`stoppedAt` |
+| Tanpa execution ID / waktu selesai | Field opsional menjadi `null` |
+| Pesan error tidak tersedia | Default `Unhandled workflow failure` |
+| Workflow tidak dikenal | `workflow_key = WF-UNKNOWN` |
+| Pesan mengandung password/token/Bearer | Disimpan sebagai `[redacted]` |
+| Kegagalan nyata (webhook sementara) | Record dibuat tanpa stack trace |
+| `GET /api/lecturer/monitoring` | 200 untuk dosen; 401 untuk mahasiswa/tanpa token; empty state benar |
+
+Catatan keputusan:
+
+- Monitoring mencatat execution utama API (`WF-01`, `WF-02`, `WF-06`); sub-workflow `WF-03` dan `WF-04` tidak dicatat terpisah agar tidak terjadi pencatatan ganda.
+- File `workflow_monitoring` menyimpan `record_source = real`; seed demo memakai `demo_seed`.
+- Pencatatan execution `SUCCESS` belum diimplementasikan. Endpoint monitoring sudah menampilkan `last_execution_status` sehingga mekanisme ini dapat ditambahkan tanpa mengubah kontrak API.
