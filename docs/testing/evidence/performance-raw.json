@@ -1,0 +1,504 @@
+{
+  "generated_at": "2026-12-09T06:18:07.871Z",
+  "environment": {
+    "browser": "Chromium 159.0.8154.6",
+    "base_url": "http://localhost:5173",
+    "node": "v24.5.0",
+    "os": "win32",
+    "timezone": "Asia/Makassar"
+  },
+  "dfa_samples": {
+    "1": {
+      "runs": [
+        {
+          "clientMs": 1331.3,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 732,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1339.6,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 690,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1307.3,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 702,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1341.2,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 703,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1309.9,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 709,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1311.3,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 736,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1365.2,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 741,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1482.5,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 815,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1377.9,
+          "dfaRuntimeMs": 1,
+          "workflowDurationMs": 722,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1374.9,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 749,
+          "httpStatus": 200,
+          "status": "Rejected"
+        }
+      ],
+      "client_ms": {
+        "mean": 1354.11,
+        "min": 1307.3,
+        "max": 1482.5
+      },
+      "workflow_ms": {
+        "mean": 729.9,
+        "min": 690,
+        "max": 815
+      },
+      "dfa_ms": {
+        "mean": 0.1,
+        "min": 0,
+        "max": 1
+      }
+    },
+    "5": {
+      "runs": [
+        {
+          "clientMs": 1373,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 713,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1346.4,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 739,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1380.7,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 694,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1460,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 817,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1506.1,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 839,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1569.8,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 827,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1830.8,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 1053,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1761.3,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 1016,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1970.7,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 1176,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1887.4,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 1120,
+          "httpStatus": 200,
+          "status": "Rejected"
+        }
+      ],
+      "client_ms": {
+        "mean": 1608.62,
+        "min": 1346.4,
+        "max": 1970.7
+      },
+      "workflow_ms": {
+        "mean": 899.4,
+        "min": 694,
+        "max": 1176
+      },
+      "dfa_ms": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "13": {
+      "runs": [
+        {
+          "clientMs": 1910.5,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 1107,
+          "httpStatus": 200,
+          "status": "Accepted"
+        },
+        {
+          "clientMs": 2083.2,
+          "dfaRuntimeMs": 1,
+          "workflowDurationMs": 1120,
+          "httpStatus": 200,
+          "status": "Accepted"
+        },
+        {
+          "clientMs": 2053.8,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 1064,
+          "httpStatus": 200,
+          "status": "Accepted"
+        },
+        {
+          "clientMs": 1348.4,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 690,
+          "httpStatus": 200,
+          "status": "Accepted"
+        },
+        {
+          "clientMs": 1305.2,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 691,
+          "httpStatus": 200,
+          "status": "Accepted"
+        },
+        {
+          "clientMs": 1288.5,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 717,
+          "httpStatus": 200,
+          "status": "Accepted"
+        },
+        {
+          "clientMs": 1308,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 696,
+          "httpStatus": 200,
+          "status": "Accepted"
+        },
+        {
+          "clientMs": 1210.4,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 652,
+          "httpStatus": 200,
+          "status": "Accepted"
+        },
+        {
+          "clientMs": 1321.1,
+          "dfaRuntimeMs": 1,
+          "workflowDurationMs": 711,
+          "httpStatus": 200,
+          "status": "Accepted"
+        },
+        {
+          "clientMs": 1242.1,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 662,
+          "httpStatus": 200,
+          "status": "Accepted"
+        }
+      ],
+      "client_ms": {
+        "mean": 1507.12,
+        "min": 1210.4,
+        "max": 2083.2
+      },
+      "workflow_ms": {
+        "mean": 811,
+        "min": 652,
+        "max": 1120
+      },
+      "dfa_ms": {
+        "mean": 0.2,
+        "min": 0,
+        "max": 1
+      }
+    },
+    "20": {
+      "runs": [
+        {
+          "clientMs": 1381.3,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 763,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1470.9,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 844,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1451,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 838,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1675.8,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 1073,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1359.1,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 759,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1430.2,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 770,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1491.5,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 846,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1503.7,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 817,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1410.4,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 812,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1424.1,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 844,
+          "httpStatus": 200,
+          "status": "Rejected"
+        }
+      ],
+      "client_ms": {
+        "mean": 1459.8,
+        "min": 1359.1,
+        "max": 1675.8
+      },
+      "workflow_ms": {
+        "mean": 836.6,
+        "min": 759,
+        "max": 1073
+      },
+      "dfa_ms": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "50": {
+      "runs": [
+        {
+          "clientMs": 1329.4,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 710,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1332.8,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 670,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1353.4,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 747,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1473.3,
+          "dfaRuntimeMs": 1,
+          "workflowDurationMs": 764,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1449.3,
+          "dfaRuntimeMs": 1,
+          "workflowDurationMs": 719,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1264.3,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 659,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1261,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 667,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1332.5,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 688,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1379.5,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 775,
+          "httpStatus": 200,
+          "status": "Rejected"
+        },
+        {
+          "clientMs": 1264.9,
+          "dfaRuntimeMs": 0,
+          "workflowDurationMs": 694,
+          "httpStatus": 200,
+          "status": "Rejected"
+        }
+      ],
+      "client_ms": {
+        "mean": 1344.04,
+        "min": 1261,
+        "max": 1473.3
+      },
+      "workflow_ms": {
+        "mean": 709.3,
+        "min": 659,
+        "max": 775
+      },
+      "dfa_ms": {
+        "mean": 0.2,
+        "min": 0,
+        "max": 1
+      }
+    }
+  },
+  "concurrent": {
+    "users": 5,
+    "wall_ms": 4789.3,
+    "runs": [
+      {
+        "clientMs": 4788.5,
+        "dfaRuntimeMs": 0,
+        "workflowDurationMs": 3038,
+        "httpStatus": 200,
+        "status": "Accepted"
+      },
+      {
+        "clientMs": 4741.7,
+        "dfaRuntimeMs": 1,
+        "workflowDurationMs": 2914,
+        "httpStatus": 200,
+        "status": "Accepted"
+      },
+      {
+        "clientMs": 4619.9,
+        "dfaRuntimeMs": 0,
+        "workflowDurationMs": 2878,
+        "httpStatus": 200,
+        "status": "Accepted"
+      },
+      {
+        "clientMs": 4653.3,
+        "dfaRuntimeMs": 0,
+        "workflowDurationMs": 2949,
+        "httpStatus": 200,
+        "status": "Accepted"
+      },
+      {
+        "clientMs": 4702.8,
+        "dfaRuntimeMs": 0,
+        "workflowDurationMs": 2993,
+        "httpStatus": 200,
+        "status": "Accepted"
+      }
+    ],
+    "client_ms": {
+      "mean": 4701.24,
+      "min": 4619.9,
+      "max": 4788.5
+    },
+    "success": 5
+  }
+}

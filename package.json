@@ -9,7 +9,11 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "backup": "node scripts/backup.mjs",
-    "bootstrap:lecturer": "node scripts/bootstrap-lecturer.mjs"
+    "bootstrap:lecturer": "node scripts/bootstrap-lecturer.mjs",
+    "test": "playwright test --project=chromium --project=edge",
+    "test:api": "playwright test --project=chromium tests/api",
+    "test:perf": "playwright test --project=performance",
+    "test:report": "playwright show-report tests/.artifacts/html"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -20,6 +24,7 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

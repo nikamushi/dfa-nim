@@ -413,11 +413,13 @@ Hasil pengujian dicatat dalam tabel berikut:
 
 | ID | Tanggal | Hasil Aktual | Status | Evidence | Catatan |
 |---|---|---|---|---|---|
-| DFA-01 | - | - | Not Run | - | - |
-| DFA-02 | - | - | Not Run | - | - |
-| AUTH-08 | - | - | Not Run | - | - |
-| API-S02 | - | - | Not Run | - | - |
-| INT-01 | - | - | Not Run | - | - |
+| DFA-01 | 2026-12-09 | HTTP 200, `Accepted`, `q13`, 13 langkah | Pass | `tests/api/dfa.spec.ts` | — |
+| DFA-02 | 2026-12-09 | HTTP 200, `Accepted`, `q13`, 13 langkah | Pass | `tests/api/dfa.spec.ts` | — |
+| AUTH-08 | 2026-12-09 | Login 200, dashboard/riwayat/monitoring/settings terbuka | Pass | `tests/e2e/lecturer.spec.ts` | — |
+| API-S02 | 2026-12-09 | HTTP 200, `Accepted`, trace 13 langkah | Pass | `tests/api/dfa.spec.ts` | — |
+| INT-01 | 2026-12-09 | `/api/session/init` via Vite proxy → n8n, 200 | Pass | `tests/e2e/student.spec.ts` | — |
+
+Hasil lengkap seluruh 79 test otomatis, termasuk kasus DFA, autentikasi, integrasi, UI, browser, dan error handling, dicatat di `docs/testing/test-report.md`. Performa dicatat di `docs/testing/performance-report.md`.
 
 Status pengujian:
 - `Not Run`: Belum diuji.
@@ -443,6 +445,8 @@ Persentase keberhasilan dihitung dari:
 `Pass / (Pass + Fail) × 100%`
 
 Laporkan jumlah Blocked dan Not Run secara terpisah agar persentase tidak menyesatkan.
+
+**Hasil aktual 2026-12-09:** 79 test otomatis, 79 Pass, 0 Fail, 0 Blocked; keberhasilan 100%. Empat cacat skrip uji diperbaiki (bukan cacat produk). Rincian dan keterbatasan ada di `docs/testing/test-report.md`.
 
 ## 16. Exit Criteria
 

@@ -15,4 +15,7 @@ logs/
 *.log
 .backup/
 .secrets/
+tests/.artifacts/
+test-results/
+playwright-report/
 .DS_Store

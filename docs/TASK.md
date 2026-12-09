@@ -586,75 +586,90 @@ Graphify: `graphify update .` → exit 0, `No code-graph topology changes detect
 
 ### 5.1 Functional Testing
 
-- [ ] Menyusun test plan.
-- [ ] Menyusun 15–20 test cases.
-- [ ] Menguji input valid.
-- [ ] Menguji input invalid.
-- [ ] Menguji mode manual.
-- [ ] Menguji mode otomatis.
-- [ ] Menguji reset.
-- [ ] Menguji Finish.
-- [ ] Menguji history.
-- [ ] Menguji dashboard.
-- [ ] Menguji penghapusan data.
+- [x] Menyusun test plan.
+- [x] Menyusun 15–20 test cases. — 116 kasus pada `docs/testing/test-plan.md`
+- [x] Menguji input valid.
+- [x] Menguji input invalid.
+- [x] Menguji mode manual.
+- [x] Menguji mode otomatis.
+- [x] Menguji reset.
+- [x] Menguji Finish.
+- [x] Menguji history.
+- [x] Menguji dashboard.
+- [x] Menguji penghapusan data.
 
 ### 5.2 Authentication Testing
 
-- [ ] Menguji login dosen.
-- [ ] Menguji password salah.
-- [ ] Menguji token kedaluwarsa.
-- [ ] Menguji logout.
-- [ ] Menguji invalidasi session lama.
-- [ ] Menguji kepemilikan session mahasiswa.
-- [ ] Menguji akses tanpa izin.
+- [x] Menguji login dosen.
+- [x] Menguji password salah.
+- [x] Menguji token kedaluwarsa. — gerbang kedaluwarsa frontend (AUTH-05, AUTH-12); penolakan backend 401 sudah dibuktikan Fase 3
+- [x] Menguji logout.
+- [x] Menguji invalidasi session lama.
+- [x] Menguji kepemilikan session mahasiswa.
+- [x] Menguji akses tanpa izin.
 
 ### 5.3 Integration Testing
 
-- [ ] Menguji komunikasi frontend dan webhook.
-- [ ] Menguji integrasi DFA Engine.
-- [ ] Menguji integrasi Data Tables.
-- [ ] Menguji request_id dan retry.
-- [ ] Menguji error handling.
-- [ ] Menguji rate limiting.
-- [ ] Menguji monitoring workflow.
+- [x] Menguji komunikasi frontend dan webhook.
+- [x] Menguji integrasi DFA Engine.
+- [x] Menguji integrasi Data Tables.
+- [x] Menguji request_id dan retry.
+- [x] Menguji error handling.
+- [x] Menguji rate limiting.
+- [x] Menguji monitoring workflow.
 
 ### 5.4 End-to-End Testing
 
-- [ ] Mengatur Playwright.
-- [ ] Menguji alur mahasiswa.
-- [ ] Menguji alur validasi.
-- [ ] Menguji alur simulasi.
-- [ ] Menguji alur history.
-- [ ] Menguji alur dosen.
-- [ ] Menguji alur penghapusan data.
-- [ ] Menguji browser Chrome.
-- [ ] Menguji browser Edge.
+- [x] Mengatur Playwright. — `playwright.config.ts`, proyek `chromium`, `edge`, `performance`
+- [x] Menguji alur mahasiswa.
+- [x] Menguji alur validasi.
+- [x] Menguji alur simulasi.
+- [x] Menguji alur history.
+- [x] Menguji alur dosen.
+- [x] Menguji alur penghapusan data.
+- [x] Menguji browser Chrome. — Chromium 159 (engine Chrome); Chrome branded tidak terpasang di mesin uji
+- [x] Menguji browser Edge.
 
 ### 5.5 Performance Testing
 
-- [ ] Menguji input 1 karakter.
-- [ ] Menguji input 5 karakter.
-- [ ] Menguji input 13 karakter.
-- [ ] Menguji input 20 karakter.
-- [ ] Menguji input 50 karakter.
-- [ ] Mengulang setiap pengujian 10 kali.
-- [ ] Menghitung minimum.
-- [ ] Menghitung maksimum.
-- [ ] Menghitung rata-rata.
-- [ ] Mengukur DFA runtime.
-- [ ] Mengukur workflow duration.
-- [ ] Mengukur client response time.
-- [ ] Menguji lima pengguna bersamaan.
-- [ ] Mencatat efek antrean n8n Cloud.
+- [x] Menguji input 1 karakter.
+- [x] Menguji input 5 karakter.
+- [x] Menguji input 13 karakter.
+- [x] Menguji input 20 karakter.
+- [x] Menguji input 50 karakter.
+- [x] Mengulang setiap pengujian 10 kali.
+- [x] Menghitung minimum.
+- [x] Menghitung maksimum.
+- [x] Menghitung rata-rata.
+- [x] Mengukur DFA runtime.
+- [x] Mengukur workflow duration.
+- [x] Mengukur client response time.
+- [x] Menguji lima pengguna bersamaan.
+- [x] Mencatat efek antrean n8n Cloud.
 
 ### 5.6 Quality Review
 
-- [ ] Memeriksa konsistensi hasil DFA.
-- [ ] Memeriksa keamanan akses data.
-- [ ] Memeriksa error handling.
-- [ ] Memeriksa responsivitas.
-- [ ] Memperbaiki bug yang ditemukan.
-- [ ] Menjalankan regression testing.
+- [x] Memeriksa konsistensi hasil DFA.
+- [x] Memeriksa keamanan akses data.
+- [x] Memeriksa error handling.
+- [x] Memeriksa responsivitas.
+- [x] Memperbaiki bug yang ditemukan. — 4 cacat skrip uji; tidak ada cacat produk
+- [x] Menjalankan regression testing.
+
+**Bukti pengujian (2026-12-09):**
+
+- **Infrastruktur:** `playwright.config.ts` (proyek `chromium`, `edge` channel `msedge`, `performance`), `tests/support/` (API client, kredensial dosen dari `.secrets/` atau env, matriks DFA), `tests/api/` (dfa, auth, student-history, rate-limit, error-handling), `tests/e2e/` (student, lecturer, session), `tests/browser/edge.spec.ts`, `tests/perf/performance.spec.ts`. Script: `npm test`, `test:api`, `test:perf`, `test:report`. Artefak di `tests/.artifacts/` dan `test-results/` (gitignored karena trace memuat token sesi).
+- **Hasil:** `npm test` → 68 passed (3,7 menit); suite tambahan error handling + siklus sesi → 11 passed (46,4 detik). Total 79 test, 79 Pass, 0 Fail, 0 Blocked. Rincian: 48 test API, 16 E2E Chromium, 4 smoke Edge, 11 test tambahan, 6 test performa.
+- **Cakupan DFA:** DFA-01..18 (termasuk leading zero, 12/14 digit, huruf, spasi awal/tengah/akhir, Unicode full-width, input kosong, `qE` berhenti), integritas rantai trace `q0 → q13`, manual Next/Finish/Reset, otomatis Play/Pause, dan `request_id` retry/konflik 409.
+- **Autentikasi:** sesi anonim 30 hari, reuse token, pemulihan 401 otomatis (AUTH-04), token lokal kedaluwarsa (AUTH-05/AUTH-12), isolasi lintas sesi 404, login salah 401 `INVALID_CREDENTIALS` dengan pesan identik, login baru menginvalidasi token lama, logout, password lama salah ditolak tanpa mengubah akun. Penolakan token kedaluwarsa di backend memakai bukti Fase 3 (`401 SESSION_EXPIRED`) agar tidak menambah baris sesi sintetis.
+- **API dan integrasi:** 400 `MISSING_FIELD`/`INVALID_REQUEST_ID`/`INVALID_FIELD`, JSON malformed 400, 401 tanpa/invalid token, 404 record, 409 `REQUEST_CONFLICT`, 429 pada permintaan ke-31 (30 x 200 lalu 429 + `Retry-After`, 43 detik), dashboard/riwayat/pagination keyset/filter status/NIM/tanggal WITA, hapus satuan dan massal, monitoring 6 workflow, settings tanpa hash/token/salt.
+- **Browser:** Chromium 159 (engine Chrome) untuk seluruh E2E; Microsoft Edge sistem untuk landing+sesi, validasi+simulator, login dosen, riwayat. Chrome branded tidak terpasang di mesin uji.
+- **Performa:** 10 run x panjang 1/5/13/20/50. DFA runtime mean 0–0,2 ms (maks 1 ms); workflow mean 709–899 ms; client mean 1344–1609 ms. Lima pengguna bersamaan: 5/5 sukses, wall 4789 ms, client mean 4701 ms, workflow 2878–3038 ms; dua pengguna: wall 2345 ms. Pola menunjukkan antrean serial paket n8n Cloud. Data mentah: `docs/testing/evidence/performance-raw.json` dan `performance-concurrent-2.json`.
+- **Laporan:** `docs/testing/test-report.md` (per-ID, bug skrip uji, keterbatasan, exit criteria) dan `docs/testing/performance-report.md` (tabel metrik + interpretasi antrean).
+- **Kualitas:** `npm run lint` → 0 error, 6 warning lama (3 fast-refresh, 3 set-state-in-effect); `npm run build` → sukses (2342 modul, CSS 25,49 kB, JS 407,73 kB). Regression setelah perbaikan: 68 + 11 test lulus.
+- **Kebersihan data:** `validation_history` 0 baris, `lecturer_accounts` 1 baris (`dosen`), `anonymous_sessions` 61 baris (jejak sesi uji nyata; tidak ada token mentah). Kredensial dosen tidak pernah ditulis ke output, dokumen, atau repo.
+- **Graphify:** `graphify update .` exit code 0 → 698 node, 1487 edge, 70 community (12 komunitas diganti nama berdasarkan hub). Peringatan: 9 file tanpa ekstensi didukung dilewati dan 2 node fail-closed dipertahankan karena aturan ignore berubah; tidak menghalangi update. `graphify-out/` diperbarui.
+
 
 **Deliverable:**
 - Test Plan.

@@ -9,9 +9,11 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build
 npm run lint
+npm test         # Playwright: API + E2E Chromium + smoke Edge
+npm run test:perf
 ```
 
-`npm run dev` memakai proxy `/api` ke `N8N_WEBHOOK_BASE_URL` dari `.env` (lihat `.env.example`).
+`npm run dev` memakai proxy `/api` ke `N8N_WEBHOOK_BASE_URL` dari `.env` (lihat `.env.example`). Test dosen membaca kredensial dari `TEST_LECTURER_USERNAME`/`TEST_LECTURER_PASSWORD` atau `.secrets/lecturer-initial.txt`; tanpa itu test dosen di-skip. Test memakai n8n Cloud nyata, jadi jalankan seperlunya.
 
 ## Operasional
 
@@ -35,4 +37,4 @@ Sumber kebenaran proyek ada di [`docs/`](docs/). Mulai dari [`docs/README.md`](d
 
 ## Status
 
-Phase 2 (DFA engine), Phase 3 (backend workflow and persistence), dan Phase 4 (frontend features) selesai. Phase 5 (testing and quality assurance) belum dimulai.
+Phase 2 (DFA engine), Phase 3 (backend workflow and persistence), Phase 4 (frontend features), dan Phase 5 (testing and quality assurance) selesai. Hasil pengujian ada di [`docs/testing/test-report.md`](docs/testing/test-report.md) dan analisis performa di [`docs/testing/performance-report.md`](docs/testing/performance-report.md); Phase 6 (documentation and academic report) belum dimulai.
