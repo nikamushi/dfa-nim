@@ -5,8 +5,9 @@
 |---|---|
 | Proyek | DFA-NIM |
 | Versi | 1.0 |
-| Status | Phase 3 complete (3.1–3.8 done, including lecturer bootstrap and JSON backup); Phase 4 not started |
-| Referensi | `docs/prd.md` |
+| Terakhir diperbarui | 2026-12-10 |
+| Status | Phase 0–5 complete (implementation and testing done, 79/79 tests pass); Phase 6 documentation and academic report not started; Phase 7 presentation readiness not started |
+| Referensi | `docs/PRD.md` |
 
 ## 1. Tujuan
 
